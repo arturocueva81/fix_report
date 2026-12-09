@@ -58,6 +58,10 @@ function LoginPage() {
                         <p className="login-card__subtitulo">Ingresa tus credenciales para continuar</p>
                     </div>
 
+                    <div className="login-card__badge">
+                        <Wrench size={20} />
+                    </div>
+
                     <form onSubmit={handleSubmit} className="login-card__form">
                         <div className="login-card__campo">
                             <Label htmlFor="email">Correo electrónico</Label>
