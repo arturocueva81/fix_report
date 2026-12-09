@@ -17,11 +17,19 @@ function LoginPage() {
     function handleSubmit(event: FormEvent) {
         event.preventDefault();
         setError("");
+
         const exitoso = login(email, password);
+
         if (exitoso) {
-            navigate("/dashboard");
+            // Redirigir según el rol: admin al dashboard, técnico a sus informes
+            if (email === "admin@fixreport.com") {
+                navigate("/dashboard");
+            } else {
+                navigate("/informes");
+            }
         } else {
-            setError("Email no encontrado. Verifica tus datos.");
+            // Mensaje genérico: no revelamos si falló el email o la contraseña
+            setError("Correo o contraseña incorrectos. Verifica tus datos.");
         }
     }
 
@@ -48,7 +56,7 @@ function LoginPage() {
             <div className="login-page__formulario">
                 <div className="login-card">
 
-                    {/* Insignia de marca: llave en cuadro degradado azul→verde */}
+                    {/* Insignia de marca: ícono de llave con degradado azul→verde */}
                     <div className="login-card__badge">
                         <Wrench size={20} />
                     </div>
@@ -56,10 +64,6 @@ function LoginPage() {
                     <div className="login-card__logo">
                         <h1 className="login-card__titulo">Iniciar sesión</h1>
                         <p className="login-card__subtitulo">Ingresa tus credenciales para continuar</p>
-                    </div>
-
-                    <div className="login-card__badge">
-                        <Wrench size={20} />
                     </div>
 
                     <form onSubmit={handleSubmit} className="login-card__form">
@@ -96,11 +100,13 @@ function LoginPage() {
                         </Button>
                     </form>
 
+                    {/* Recuadro de ayuda con cuentas de prueba para la evaluación */}
                     <div className="login-card__ayuda">
                         <p className="login-card__ayuda-titulo">Cuentas de prueba:</p>
                         <p>Administrador: admin@fixreport.com</p>
                         <p>Técnico: juan@fixreport.com</p>
-                        <p>(cualquier contraseña)</p>
+                        <p>Contraseña admin: admin123</p>
+                        <p>Contraseña técnico: tecnico123</p>
                     </div>
 
                 </div>
