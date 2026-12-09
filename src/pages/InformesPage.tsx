@@ -1,8 +1,319 @@
+import { useState, useRef, useEffect } from "react";
+import type { FormEvent } from "react";
+import type { Informe, ModalidadPago } from "@/types";
+import { useAuth } from "@/context/AuthContext";
+import { clientes, informes } from "@/data/mockData";
+
+// Fecha fija del prototipo (hoy)
+const FECHA_HOY = "2026-12-09";
+
 function InformesPage() {
+    const { usuario, esAdmin } = useAuth();
+
+    // Lista de informes (copia de los datos de prueba)
+    const [lista, setLista] = useState<Informe[]>([...informes]);
+
+    // Mostrar u ocultar el formulario de nuevo informe
+    const [mostrarFormNuevo, setMostrarFormNuevo] = useState(false);
+
+    // Campos del formulario
+    const [clienteId, setClienteId] = useState("");
+    const [horaEntrada, setHoraEntrada] = useState("");
+    const [horaSalida, setHoraSalida] = useState("");
+    const [titulo, setTitulo] = useState("");
+    const [descripcion, setDescripcion] = useState("");
+    const [fotoAntes, setFotoAntes] = useState("");
+    const [fotoDespues, setFotoDespues] = useState("");
+    const [observaciones, setObservaciones] = useState("");
+    const [modalidadPago, setModalidadPago] = useState<ModalidadPago>("efectivo");
+
+    // Referencia al lienzo de la firma
+    const canvasRef = useRef<HTMLCanvasElement>(null);
+
+    // Lógica de dibujo de la firma (solo cuando el formulario está visible)
+    useEffect(function () {
+        const canvas = canvasRef.current;
+        if (canvas === null) {
+            return;
+        }
+        const ctx = canvas.getContext("2d");
+        if (ctx === null) {
+            return;
+        }
+        // Configuración del trazo
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#1A2332";
+        ctx.lineCap = "round";
+
+        let dibujando = false;
+
+        // Calcula la posición del puntero dentro del lienzo
+        function obtenerPosicion(clientX: number, clientY: number) {
+            const rect = canvas!.getBoundingClientRect();
+            return {
+                x: (clientX - rect.left) * (canvas!.width / rect.width),
+                y: (clientY - rect.top) * (canvas!.height / rect.height),
+            };
+        }
+
+        function iniciar(x: number, y: number) {
+            dibujando = true;
+            const p = obtenerPosicion(x, y);
+            ctx!.beginPath();
+            ctx!.moveTo(p.x, p.y);
+        }
+
+        function mover(x: number, y: number) {
+            if (dibujando === false) {
+                return;
+            }
+            const p = obtenerPosicion(x, y);
+            ctx!.lineTo(p.x, p.y);
+            ctx!.stroke();
+        }
+
+        function terminar() {
+            dibujando = false;
+        }
+
+        // Eventos de ratón
+        function onMouseDown(e: MouseEvent) {
+            e.preventDefault();
+            iniciar(e.clientX, e.clientY);
+        }
+        function onMouseMove(e: MouseEvent) {
+            e.preventDefault();
+            mover(e.clientX, e.clientY);
+        }
+
+        // Eventos táctiles (celular / tablet)
+        function onTouchStart(e: TouchEvent) {
+            e.preventDefault();
+            iniciar(e.touches[0].clientX, e.touches[0].clientY);
+        }
+        function onTouchMove(e: TouchEvent) {
+            e.preventDefault();
+            mover(e.touches[0].clientX, e.touches[0].clientY);
+        }
+
+        canvas.addEventListener("mousedown", onMouseDown);
+        canvas.addEventListener("mousemove", onMouseMove);
+        canvas.addEventListener("mouseup", terminar);
+        canvas.addEventListener("mouseleave", terminar);
+        canvas.addEventListener("touchstart", onTouchStart, { passive: false });
+        canvas.addEventListener("touchmove", onTouchMove, { passive: false });
+        canvas.addEventListener("touchend", terminar);
+
+        // Limpieza: quitar los eventos al cerrar el formulario
+        return function () {
+            canvas.removeEventListener("mousedown", onMouseDown);
+            canvas.removeEventListener("mousemove", onMouseMove);
+            canvas.removeEventListener("mouseup", terminar);
+            canvas.removeEventListener("mouseleave", terminar);
+            canvas.removeEventListener("touchstart", onTouchStart);
+            canvas.removeEventListener("touchmove", onTouchMove);
+            canvas.removeEventListener("touchend", terminar);
+        };
+    }, [mostrarFormNuevo]);
+
+    // Borra la firma dibujada
+    function limpiarFirma() {
+        const canvas = canvasRef.current;
+        if (canvas === null) {
+            return;
+        }
+        const ctx = canvas.getContext("2d");
+        if (ctx !== null) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+    }
+
+    // Deja todos los campos vacíos
+    function limpiarFormulario() {
+        setClienteId("");
+        setHoraEntrada("");
+        setHoraSalida("");
+        setTitulo("");
+        setDescripcion("");
+        setFotoAntes("");
+        setFotoDespues("");
+        setObservaciones("");
+        setModalidadPago("efectivo");
+    }
+
+    function alternarFormulario() {
+        setMostrarFormNuevo(!mostrarFormNuevo);
+    }
+
+    function cancelarFormulario() {
+        limpiarFormulario();
+        setMostrarFormNuevo(false);
+    }
+
+    // Guarda el nuevo informe
+    function handleSubmit(e: FormEvent) {
+        e.preventDefault();
+        if (usuario === null) {
+            return;
+        }
+        if (clienteId === "" || titulo.trim() === "") {
+            window.alert("Selecciona un cliente y escribe un título.");
+            return;
+        }
+        // Buscar el nombre del cliente elegido
+        const cliente = clientes.find(function (c) {
+            return c.id === clienteId;
+        });
+
+        const nuevo: Informe = {
+            id: `i${Date.now()}`,
+            ticket: `TK-${String(lista.length + 1).padStart(3, "0")}`,
+            titulo: titulo,
+            descripcion: descripcion,
+            clienteId: clienteId,
+            clienteNombre: cliente ? cliente.nombre : "",
+            tecnicoId: usuario.id,
+            tecnicoNombre: usuario.nombre,
+            estado: "pendiente",
+            fechaCreacion: FECHA_HOY,
+            fechaActualizacion: FECHA_HOY,
+            horaEntrada: horaEntrada,
+            horaSalida: horaSalida,
+            fotoAntes: fotoAntes,
+            fotoDespues: fotoDespues,
+            observaciones: observaciones,
+            modalidadPago: modalidadPago,
+        };
+
+        setLista([nuevo, ...lista]);
+        window.alert("Informe enviado correctamente.");
+        limpiarFormulario();
+        setMostrarFormNuevo(false);
+    }
+
+    // Vista del administrador (se implementa en RF-08)
+    if (esAdmin()) {
+        return (
+            <div>
+                <h2 className="pagina-titulo">Informes</h2>
+                <p className="pagina-subtitulo">Gestión de informes de mantenimiento</p>
+                <p>Panel de administrador — RF-08 se implementa en el siguiente paso.</p>
+            </div>
+        );
+    }
+
+    // Vista del técnico
     return (
         <div>
-            <h2 className="pagina-titulo">Informes</h2>
-            <p className="pagina-subtitulo">Gestión de informes de mantenimiento</p>
+            <div className="informes-cabecera">
+                <div>
+                    <h2 className="pagina-titulo">Mis informes</h2>
+                    <p className="pagina-subtitulo">Crea y consulta tus informes de mantenimiento</p>
+                </div>
+                <button type="button" className="btn btn--primario" onClick={alternarFormulario}>
+                    {mostrarFormNuevo ? "Cerrar formulario" : "＋ Nuevo informe"}
+                </button>
+            </div>
+
+            {mostrarFormNuevo ? (
+                <form className="informe-form" onSubmit={handleSubmit}>
+                    <h3 className="cliente-form__titulo">Nuevo informe de mantenimiento</h3>
+
+                    <div className="informe-form__fila">
+                        <div className="informe-form__campo">
+                            <label>Cliente</label>
+                            <select value={clienteId} onChange={function (e) { setClienteId(e.target.value); }}>
+                                <option value="">-- Selecciona un cliente --</option>
+                                {clientes.map(function (c) {
+                                    return <option key={c.id} value={c.id}>{c.nombre}</option>;
+                                })}
+                            </select>
+                        </div>
+                        <div className="informe-form__campo">
+                            <label>Fecha</label>
+                            <input type="date" value={FECHA_HOY} readOnly />
+                        </div>
+                    </div>
+
+                    <div className="informe-form__fila">
+                        <div className="informe-form__campo">
+                            <label>Hora de entrada</label>
+                            <input type="time" value={horaEntrada} onChange={function (e) { setHoraEntrada(e.target.value); }} />
+                        </div>
+                        <div className="informe-form__campo">
+                            <label>Hora de salida</label>
+                            <input type="time" value={horaSalida} onChange={function (e) { setHoraSalida(e.target.value); }} />
+                        </div>
+                    </div>
+
+                    <div className="informe-form__campo">
+                        <label>Título</label>
+                        <input type="text" value={titulo} onChange={function (e) { setTitulo(e.target.value); }} />
+                    </div>
+
+                    <div className="informe-form__campo">
+                        <label>Descripción del trabajo</label>
+                        <textarea rows={3} value={descripcion} onChange={function (e) { setDescripcion(e.target.value); }} />
+                    </div>
+
+                    <div className="informe-form__fila">
+                        <div className="informe-form__campo">
+                            <label>Foto antes</label>
+                            <input
+                                type="file"
+                                accept="image/*"
+                                onChange={function (e) {
+                                    const archivo = e.target.files ? e.target.files[0] : undefined;
+                                    setFotoAntes(archivo ? archivo.name : "");
+                                }}
+                            />
+                        </div>
+                        <div className="informe-form__campo">
+                            <label>Foto después</label>
+                            <input
+                                type="file"
+                                accept="image/*"
+                                onChange={function (e) {
+                                    const archivo = e.target.files ? e.target.files[0] : undefined;
+                                    setFotoDespues(archivo ? archivo.name : "");
+                                }}
+                            />
+                        </div>
+                    </div>
+
+                    <div className="informe-form__campo">
+                        <label>Observaciones</label>
+                        <textarea rows={2} value={observaciones} onChange={function (e) { setObservaciones(e.target.value); }} />
+                    </div>
+
+                    <div className="informe-form__campo">
+                        <label>Modalidad de pago</label>
+                        <select
+                            value={modalidadPago}
+                            onChange={function (e) { setModalidadPago(e.target.value as ModalidadPago); }}
+                        >
+                            <option value="efectivo">Efectivo</option>
+                            <option value="transferencia">Transferencia</option>
+                            <option value="tarjeta">Tarjeta</option>
+                        </select>
+                    </div>
+
+                    <div className="informe-form__campo">
+                        <label>Firma del cliente</label>
+                        <canvas id="canvas-firma" width={300} height={120} className="canvas-firma" ref={canvasRef}></canvas>
+                        <div>
+                            <button type="button" className="btn btn--secundario btn--pequeño" onClick={limpiarFirma}>
+                                Limpiar firma
+                            </button>
+                        </div>
+                    </div>
+
+                    <div className="cliente-form__acciones">
+                        <button type="submit" className="btn btn--primario">Enviar informe</button>
+                        <button type="button" className="btn btn--secundario" onClick={cancelarFormulario}>Cancelar</button>
+                    </div>
+                </form>
+            ) : null}
         </div>
     );
 }

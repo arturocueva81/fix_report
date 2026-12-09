@@ -1127,3 +1127,75 @@ body {
   background-color: #fee2e2;
   color: #991b1b;
 }
+
+/* ===== RF-06: Formulario de nuevo informe ===== */
+.informes-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+
+.informe-form {
+  background-color: #F0F4F8;
+  border: 1px solid #D1E3F0;
+  border-radius: 10px;
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.informe-form__fila {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.informe-form__campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.informe-form__campo label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #0D3B6E;
+}
+
+.informe-form__campo input,
+.informe-form__campo select,
+.informe-form__campo textarea {
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #D1E3F0;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  color: #1A2332;
+  background-color: #FFFFFF;
+  font-family: inherit;
+}
+
+.informe-form__campo input[readonly] {
+  background-color: #E8F4FF;
+  color: #6B7280;
+}
+
+.canvas-firma {
+  border: 1px dashed #0D3B6E;
+  border-radius: 8px;
+  background-color: #FFFFFF;
+  cursor: crosshair;
+  max-width: 100%;
+  touch-action: none;
+  margin-bottom: 0.4rem;
+}
+
+@media (max-width: 768px) {
+  .informe-form__fila {
+    grid-template-columns: 1fr;
+  }
+}
