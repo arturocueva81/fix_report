@@ -1,8 +1,8 @@
 import { useState, useRef, useEffect } from "react";
 import type { FormEvent } from "react";
-import type { Informe, ModalidadPago } from "@/types";
+import type { Informe, ModalidadPago, EstadoInforme } from "@/types";
 import { useAuth } from "@/context/AuthContext";
-import { clientes, informes } from "@/data/mockData";
+import { clientes, informes, tecnicos } from "@/data/mockData";
 
 // Fecha fija del prototipo (hoy)
 const FECHA_HOY = "2026-12-09";
@@ -34,6 +34,10 @@ function InformesPage() {
     const [filtroEstado, setFiltroEstado] = useState<"todos" | "pendiente" | "aprobado" | "rechazado">("todos");
     const [mostrarDetalle, setMostrarDetalle] = useState(false);
     const [informeSeleccionado, setInformeSeleccionado] = useState<Informe | null>(null);
+
+    // RF-08: estado del administrador
+    const [filtroEstadoAdmin, setFiltroEstadoAdmin] = useState<"todos" | "pendiente" | "aprobado" | "rechazado">("todos");
+    const [filtroTecnicoAdmin, setFiltroTecnicoAdmin] = useState<string>("");
 
     // Lógica de dibujo de la firma (solo cuando el formulario está visible)
     useEffect(function () {
@@ -233,13 +237,194 @@ function InformesPage() {
         return "Pendiente";
     }
 
-    // Vista del administrador (se implementa en RF-08)
+    // RF-08: cambia el estado de un informe y actualiza la lista
+    function cambiarEstado(informeId: string, nuevoEstado: EstadoInforme) {
+        const nueva = lista.map(function (i) {
+            if (i.id === informeId) {
+                return { ...i, estado: nuevoEstado, fechaActualizacion: FECHA_HOY };
+            }
+            return i;
+        });
+        setLista(nueva);
+        cerrarDetalle();
+    }
+
+    // RF-08: vista del administrador
     if (esAdmin()) {
+        // Filtrar la lista completa según los selectores del administrador
+        const informesAdmin = lista.filter(function (i) {
+            const coincideEstado = filtroEstadoAdmin === "todos" ? true : i.estado === filtroEstadoAdmin;
+            const coincideTecnico = filtroTecnicoAdmin === "" ? true : i.tecnicoId === filtroTecnicoAdmin;
+            return coincideEstado && coincideTecnico;
+        });
+
         return (
             <div>
-                <h2 className="pagina-titulo">Informes</h2>
-                <p className="pagina-subtitulo">Gestión de informes de mantenimiento</p>
-                <p>Panel de administrador — RF-08 se implementa en el siguiente paso.</p>
+                <h2 className="pagina-titulo">Gestión de informes</h2>
+                <p className="pagina-subtitulo">Revisión y seguimiento de todos los informes recibidos</p>
+
+                {/* Filtros del administrador */}
+                <div className="admin-filtros">
+                    <div className="admin-filtros__grupo">
+                        <label htmlFor="admin-filtro-estado">Estado:</label>
+                        <select
+                            id="admin-filtro-estado"
+                            className="select-filtro"
+                            value={filtroEstadoAdmin}
+                            onChange={function (e) {
+                                setFiltroEstadoAdmin(e.target.value as "todos" | "pendiente" | "aprobado" | "rechazado");
+                            }}
+                        >
+                            <option value="todos">Todos</option>
+                            <option value="pendiente">Pendientes</option>
+                            <option value="aprobado">Aprobados</option>
+                            <option value="rechazado">Rechazados</option>
+                        </select>
+                    </div>
+                    <div className="admin-filtros__grupo">
+                        <label htmlFor="admin-filtro-tecnico">Técnico:</label>
+                        <select
+                            id="admin-filtro-tecnico"
+                            className="select-filtro"
+                            value={filtroTecnicoAdmin}
+                            onChange={function (e) { setFiltroTecnicoAdmin(e.target.value); }}
+                        >
+                            <option value="">Todos los técnicos</option>
+                            {tecnicos.map(function (t) {
+                                return <option key={t.id} value={t.id}>{t.nombre}</option>;
+                            })}
+                        </select>
+                    </div>
+                    <span className="informes-filtros__total">{informesAdmin.length} informe(s)</span>
+                </div>
+
+                {/* Tabla de todos los informes */}
+                <div className="tabla-contenedor">
+                    <table className="clientes-tabla">
+                        <thead>
+                            <tr>
+                                <th>Ticket</th>
+                                <th>Título</th>
+                                <th>Cliente</th>
+                                <th>Técnico</th>
+                                <th>Fecha</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {informesAdmin.length === 0 ? (
+                                <tr>
+                                    <td colSpan={7}>No hay informes para los filtros seleccionados.</td>
+                                </tr>
+                            ) : (
+                                informesAdmin.map(function (i) {
+                                    return (
+                                        <tr key={i.id}>
+                                            <td>{i.ticket}</td>
+                                            <td>{i.titulo}</td>
+                                            <td>{i.clienteNombre}</td>
+                                            <td>{i.tecnicoNombre}</td>
+                                            <td>{i.fechaCreacion}</td>
+                                            <td>
+                                                <span className={`estado-chip estado-chip--${i.estado}`}>
+                                                    {textoEstado(i.estado)}
+                                                </span>
+                                            </td>
+                                            <td className="tabla-acciones">
+                                                <button
+                                                    type="button"
+                                                    className="btn btn--secundario btn--pequeño"
+                                                    onClick={function () { verDetalle(i); }}
+                                                >
+                                                    Ver detalle
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    );
+                                })
+                            )}
+                        </tbody>
+                    </table>
+                </div>
+
+                {/* Modal de detalle con cambio de estado */}
+                {mostrarDetalle && informeSeleccionado !== null ? (
+                    <div className="modal-fondo" onClick={cerrarDetalle}>
+                        <div className="modal-caja" onClick={function (e) { e.stopPropagation(); }}>
+                            <div className="modal-caja__cabecera">
+                                <h3>Informe {informeSeleccionado.ticket}</h3>
+                                <span className={`estado-chip estado-chip--${informeSeleccionado.estado}`}>
+                                    {textoEstado(informeSeleccionado.estado)}
+                                </span>
+                            </div>
+
+                            <p className="detalle-fila"><span className="detalle-etiqueta">Título: </span>{informeSeleccionado.titulo}</p>
+                            <p className="detalle-fila"><span className="detalle-etiqueta">Cliente: </span>{informeSeleccionado.clienteNombre}</p>
+                            <p className="detalle-fila"><span className="detalle-etiqueta">Técnico: </span>{informeSeleccionado.tecnicoNombre}</p>
+                            <p className="detalle-fila"><span className="detalle-etiqueta">Fecha: </span>{informeSeleccionado.fechaCreacion}</p>
+                            <p className="detalle-fila">
+                                <span className="detalle-etiqueta">Hora entrada / salida: </span>
+                                {informeSeleccionado.horaEntrada ? informeSeleccionado.horaEntrada : "—"} / {informeSeleccionado.horaSalida ? informeSeleccionado.horaSalida : "—"}
+                            </p>
+                            <p className="detalle-fila"><span className="detalle-etiqueta">Descripción: </span>{informeSeleccionado.descripcion}</p>
+                            <p className="detalle-fila">
+                                <span className="detalle-etiqueta">Foto antes: </span>
+                                {informeSeleccionado.fotoAntes ? informeSeleccionado.fotoAntes : "Sin foto"}
+                            </p>
+                            <p className="detalle-fila">
+                                <span className="detalle-etiqueta">Foto después: </span>
+                                {informeSeleccionado.fotoDespues ? informeSeleccionado.fotoDespues : "Sin foto"}
+                            </p>
+                            <p className="detalle-fila">
+                                <span className="detalle-etiqueta">Observaciones: </span>
+                                {informeSeleccionado.observaciones ? informeSeleccionado.observaciones : "—"}
+                            </p>
+                            <p className="detalle-fila">
+                                <span className="detalle-etiqueta">Modalidad de pago: </span>
+                                {informeSeleccionado.modalidadPago ? informeSeleccionado.modalidadPago : "—"}
+                            </p>
+
+                            {/* Botones para cambiar el estado */}
+                            <div className="admin-acciones-estado">
+                                <p className="detalle-etiqueta">Cambiar estado:</p>
+                                <div className="admin-acciones-estado__botones">
+                                    {informeSeleccionado.estado !== "aprobado" ? (
+                                        <button
+                                            type="button"
+                                            className="btn btn--aprobar"
+                                            onClick={function () { cambiarEstado(informeSeleccionado.id, "aprobado"); }}
+                                        >
+                                            ✓ Aprobar
+                                        </button>
+                                    ) : null}
+                                    {informeSeleccionado.estado !== "rechazado" ? (
+                                        <button
+                                            type="button"
+                                            className="btn btn--peligro"
+                                            onClick={function () { cambiarEstado(informeSeleccionado.id, "rechazado"); }}
+                                        >
+                                            ✗ Rechazar
+                                        </button>
+                                    ) : null}
+                                    {informeSeleccionado.estado !== "pendiente" ? (
+                                        <button
+                                            type="button"
+                                            className="btn btn--secundario"
+                                            onClick={function () { cambiarEstado(informeSeleccionado.id, "pendiente"); }}
+                                        >
+                                            ↩ Marcar pendiente
+                                        </button>
+                                    ) : null}
+                                </div>
+                            </div>
+
+                            <div className="cliente-form__acciones">
+                                <button type="button" className="btn btn--secundario" onClick={cerrarDetalle}>Cerrar</button>
+                            </div>
+                        </div>
+                    </div>
+                ) : null}
             </div>
         );
     }
