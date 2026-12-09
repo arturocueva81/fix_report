@@ -2,12 +2,27 @@
 
 export type Rol = "administrador" | "tecnico";
 
-export type EstadoInforme = "pendiente" | "en_proceso" | "completado";
+// Estados actualizados: aprobado, pendiente, rechazado
+export type EstadoInforme = "aprobado" | "pendiente" | "rechazado";
+
+// Modalidades de pago del informe
+export type ModalidadPago = "efectivo" | "transferencia" | "tarjeta";
+
+// Acciones que se registran en el log de auditoría
+export type AccionAuditoria =
+    | "login"
+    | "logout"
+    | "crear"
+    | "editar"
+    | "aprobar"
+    | "rechazar"
+    | "observacion";
 
 export interface Usuario {
     id: string;
     nombre: string;
     email: string;
+    contrasena: string; // en el prototipo se compara directamente
     rol: Rol;
 }
 
@@ -26,10 +41,12 @@ export interface Tecnico {
     especialidad: string;
     email: string;
     telefono: string;
+    activo: boolean; // false = desactivado (no se elimina, conserva historial)
 }
 
 export interface Informe {
     id: string;
+    ticket: string;         // número de ticket generado automáticamente, ej: "TK-001"
     titulo: string;
     descripcion: string;
     clienteId: string;
@@ -37,9 +54,34 @@ export interface Informe {
     tecnicoId: string;
     tecnicoNombre: string;
     estado: EstadoInforme;
-    fechaCreacion: string;
+    fechaCreacion: string;  // "YYYY-MM-DD"
     fechaActualizacion: string;
-    fotoAntes?: string;
+    horaEntrada?: string;   // "HH:MM"
+    horaSalida?: string;    // "HH:MM"
+    fotoAntes?: string;     // URL o base64 (en prototipo: texto descriptivo)
     fotoDespues?: string;
     observaciones?: string;
+    modalidadPago?: ModalidadPago;
+}
+
+// Registro de auditoría: acceso, desconexión y acciones del sistema
+export interface RegistroAuditoria {
+    id: string;
+    usuarioId: string;
+    usuarioNombre: string;
+    accion: AccionAuditoria;
+    descripcion: string;
+    fecha: string;  // "YYYY-MM-DD"
+    hora: string;   // "HH:MM"
+    activo: boolean; // false = marcado como inactivo (nunca se elimina)
+}
+
+// Horario disponible en la agenda de cronogramas
+export interface HorarioAgenda {
+    id: string;
+    fecha: string;       // "YYYY-MM-DD"
+    hora: string;        // "HH:MM"
+    tecnicoId: string;
+    tecnicoNombre: string;
+    disponible: boolean; // false = ya ocupado
 }
