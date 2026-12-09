@@ -633,3 +633,145 @@ body {
   font-size: 0.875rem;
   color: #6B7280;
 }
+
+/* ===== Dashboard (RF-09) ===== */
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* Fila de tarjetas: se adapta al ancho disponible */
+.dashboard__tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 1rem;
+}
+
+/* Contenedor de los tres gráficos */
+.dashboard__graficos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1rem;
+}
+
+/* ----- Tarjeta de indicador ----- */
+.tarjeta-indicador {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+  background-color: #FFFFFF;
+  border: 1px solid #D1E3F0;
+  border-radius: 0.75rem;
+  padding: 1rem;
+  box-shadow: 0 1px 3px rgba(13, 59, 110, 0.06);
+}
+
+.tarjeta-indicador__icono {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 0.625rem;
+  background-color: #E8F4FF;
+  color: #0D3B6E;
+}
+
+.tarjeta-indicador__titulo {
+  font-size: 0.8125rem;
+  color: #6B7280;
+}
+
+.tarjeta-indicador__valor {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #1A2332;
+}
+
+.tarjeta-indicador__detalle {
+  font-size: 0.75rem;
+  color: #6B7280;
+}
+
+/* ----- Gráfico de barras hecho con divs ----- */
+.grafico-barras {
+  background-color: #FFFFFF;
+  border: 1px solid #D1E3F0;
+  border-radius: 0.75rem;
+  padding: 1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.grafico-barras__titulo {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #0D3B6E;
+  margin-bottom: 0.25rem;
+}
+
+/* Cada fila: etiqueta | pista con barra | valor */
+.grafico-barras__fila {
+  display: grid;
+  grid-template-columns: 110px 1fr 32px;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.grafico-barras__etiqueta {
+  font-size: 0.8125rem;
+  color: #1A2332;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Fondo gris de la barra (equivale al 100%) */
+.grafico-barras__pista {
+  height: 10px;
+  background-color: #F0F4F8;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+/* Barra coloreada: su ancho se define en el JSX con un porcentaje */
+.grafico-barras__barra {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+
+.grafico-barras__barra--azul {
+  background-color: #0D3B6E;
+}
+
+.grafico-barras__barra--verde {
+  background-color: #2D9E5F;
+}
+
+.grafico-barras__barra--rojo {
+  background-color: #DC2626;
+}
+
+.grafico-barras__valor {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #1A2332;
+  text-align: right;
+}
+
+/* ----- Responsive: en móvil todo pasa a una columna ----- */
+@media (max-width: 640px) {
+  .dashboard__tarjetas,
+  .dashboard__graficos {
+    grid-template-columns: 1fr;
+  }
+
+  .grafico-barras__fila {
+    grid-template-columns: 90px 1fr 28px;
+  }
+}
