@@ -11,6 +11,7 @@ import {
     ChevronLeft,
     ChevronRight,
     Wrench,
+    UsersRound,
 } from "lucide-react";
 
 interface MenuItem {
@@ -43,6 +44,12 @@ const menuItems: MenuItem[] = [
         ruta: "/tecnicos",
         etiqueta: "Técnicos",
         icono: <UserCog size={20} />,
+        soloAdmin: true,
+    },
+    {
+        ruta: "/equipos",
+        etiqueta: "Equipos",
+        icono: <UsersRound size={20} />,
         soloAdmin: true,
     },
 ];

@@ -85,3 +85,11 @@ export interface HorarioAgenda {
     tecnicoNombre: string;
     disponible: boolean; // false = ya ocupado
 }
+
+
+// Equipo de técnicos
+export interface Equipo {
+    id: string;
+    nombre: string;
+    miembrosIds: string[]; // ids de los técnicos
+}

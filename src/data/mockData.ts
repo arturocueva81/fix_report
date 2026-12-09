@@ -5,6 +5,7 @@ import type {
     Informe,
     RegistroAuditoria,
     HorarioAgenda,
+    Equipo,
 } from "@/types";
 
 // ===== Datos de prueba (mock) de FIX-REPORT =====
@@ -1144,4 +1145,12 @@ export const horariosAgenda: HorarioAgenda[] = [
         tecnicoNombre: "María López",
         disponible: true,
     },
+];
+
+
+// ----- Equipos de trabajo (grupos de técnicos) -----
+export const equipos: Equipo[] = [
+    { id: "e001", nombre: "Equipo Alpha", miembrosIds: ["t001", "t002"] },
+    { id: "e002", nombre: "Equipo Beta", miembrosIds: ["t003", "t004"] },
+    { id: "e003", nombre: "Equipo Gamma", miembrosIds: ["t001", "t003", "t005"] },
 ];

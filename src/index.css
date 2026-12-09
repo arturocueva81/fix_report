@@ -1011,3 +1011,87 @@ body {
   margin-top: 1.5rem;
   cursor: pointer;
 }
+
+
+/* ===== RF-04: Equipos de trabajo ===== */
+
+.equipos-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+/* Tarjetas en rejilla: se acomodan según el ancho */
+.equipos-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.tarjeta-equipo {
+  background-color: #FFFFFF;
+  border: 1px solid #D1E3F0;
+  border-radius: 0.75rem;
+  padding: 1rem 1.25rem;
+}
+
+.tarjeta-equipo__nombre {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #0D3B6E;
+}
+
+.tarjeta-equipo__miembros {
+  margin-top: 0.75rem;
+  padding-left: 1.25rem;
+  list-style: disc;
+  font-size: 0.875rem;
+  color: #1A2332;
+}
+
+.tarjeta-equipo__vacio {
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  color: #6B7280;
+}
+
+.tarjeta-equipo__acciones {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+/* Formulario: mismo aspecto que el de clientes */
+.equipo-form {
+  background-color: #E8F4FF;
+  border: 1px solid #D1E3F0;
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.equipo-form__subtitulo {
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #1A2332;
+}
+
+.equipo-form__checkboxes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.equipo-form__opcion {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  color: #1A2332;
+  cursor: pointer;
+}
