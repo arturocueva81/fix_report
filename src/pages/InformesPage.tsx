@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import type { FormEvent } from "react";
 import type { Informe, ModalidadPago, EstadoInforme } from "@/types";
+import { jsPDF } from "jspdf";
 import { useAuth } from "@/context/AuthContext";
 import { clientes, informes, tecnicos } from "@/data/mockData";
 import { MapaCliente } from "@/components/MapaCliente";
@@ -11,6 +12,122 @@ const FECHA_HOY = "2026-12-09";
 // RF-10: ruta simulada de la carpeta en la nube para cada informe
 function carpetaNube(ticket: string) {
     return "Google Drive / FIX-REPORT / Informes / " + ticket;
+}
+
+// ===== RF-13: generación del informe en PDF =====
+
+// Inserta una imagen (data URL) ajustada a una caja; si no se puede, escribe un texto.
+// Devuelve la nueva posición vertical (y) después de lo dibujado.
+function agregarImagen(doc: jsPDF, dataUrl: string | undefined, textoAlterno: string, x: number, y: number, anchoMax: number, altoMax: number): number {
+    if (dataUrl === undefined || dataUrl === "") {
+        doc.text(textoAlterno, x, y + 5);
+        return y + 10;
+    }
+    try {
+        const props = doc.getImageProperties(dataUrl);
+        // Escala para que la imagen quepa en la caja sin deformarse
+        const escala = Math.min(anchoMax / props.width, altoMax / props.height);
+        const ancho = props.width * escala;
+        const alto = props.height * escala;
+        doc.addImage(dataUrl, x, y, ancho, alto);
+        return y + alto + 4;
+    } catch {
+        doc.text(textoAlterno, x, y + 5);
+        return y + 10;
+    }
+}
+
+function descargarPdf(informe: Informe) {
+    // Buscar los datos del cliente por id; si no, por nombre
+    const cliente = clientes.find(function (c) {
+        return c.id === informe.clienteId || c.nombre === informe.clienteNombre;
+    });
+
+    const doc = new jsPDF();
+    const margen = 15;
+    const anchoTexto = 180;
+    let y = 18;
+
+    // Escribe "Etiqueta: valor" con salto de línea automático
+    function linea(etiqueta: string, valor: string) {
+        doc.setFont("helvetica", "bold");
+        doc.text(etiqueta + ":", margen, y);
+        doc.setFont("helvetica", "normal");
+        const partes = doc.splitTextToSize(valor === "" ? "-" : valor, anchoTexto - 45);
+        doc.text(partes, margen + 45, y);
+        y = y + 6 * partes.length;
+    }
+
+    // Escribe un subtítulo de sección
+    function seccion(titulo: string) {
+        y = y + 3;
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(12);
+        doc.setTextColor(13, 59, 110);
+        doc.text(titulo, margen, y);
+        doc.setFontSize(10);
+        doc.setTextColor(26, 35, 50);
+        y = y + 7;
+    }
+
+    // Pasa a una página nueva si no queda espacio
+    function verificarEspacio(necesario: number) {
+        if (y + necesario > 280) {
+            doc.addPage();
+            y = 18;
+        }
+    }
+
+    // Encabezado
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(16);
+    doc.setTextColor(13, 59, 110);
+    doc.text("FIX-REPORT - Informe de mantenimiento", margen, y);
+    y = y + 8;
+    doc.setFontSize(11);
+    doc.setTextColor(45, 158, 95);
+    doc.text("Ticket " + informe.ticket + "  |  Estado: " + informe.estado, margen, y);
+    doc.setFontSize(10);
+    doc.setTextColor(26, 35, 50);
+    y = y + 4;
+
+    seccion("Datos del cliente y del local");
+    linea("Cliente", informe.clienteNombre);
+    linea("Dirección", cliente ? cliente.direccion : "");
+    linea("Teléfono", cliente ? cliente.telefono : "");
+
+    seccion("Datos del servicio");
+    linea("Título", informe.titulo);
+    linea("Técnico", informe.tecnicoNombre);
+    linea("Fecha", informe.fechaCreacion);
+    linea("Hora de entrada", informe.horaEntrada ? informe.horaEntrada : "");
+    linea("Hora de salida", informe.horaSalida ? informe.horaSalida : "");
+    linea("Descripción", informe.descripcion);
+    linea("Observaciones", informe.observaciones ? informe.observaciones : "");
+    linea("Modalidad de pago", informe.modalidadPago ? informe.modalidadPago : "");
+
+    verificarEspacio(50);
+    seccion("Firma de conformidad");
+    y = agregarImagen(doc, informe.firmaUrl, "Sin firma registrada", margen, y, 80, 32);
+
+    verificarEspacio(80);
+    seccion("Foto antes");
+    y = agregarImagen(doc, informe.fotoAntesUrl, informe.fotoAntes ? informe.fotoAntes : "Sin foto", margen, y, 90, 65);
+
+    verificarEspacio(80);
+    seccion("Foto después");
+    y = agregarImagen(doc, informe.fotoDespuesUrl, informe.fotoDespues ? informe.fotoDespues : "Sin foto", margen, y, 90, 65);
+
+    doc.save("Informe_" + informe.ticket + ".pdf");
+}
+
+// Lee un archivo de imagen y devuelve su contenido como data URL
+function leerComoDataUrl(archivo: File, alTerminar: (url: string) => void) {
+    const lector = new FileReader();
+    lector.onload = function () {
+        alTerminar(typeof lector.result === "string" ? lector.result : "");
+    };
+    lector.readAsDataURL(archivo);
 }
 
 function InformesPage() {
@@ -30,6 +147,9 @@ function InformesPage() {
     const [descripcion, setDescripcion] = useState("");
     const [fotoAntes, setFotoAntes] = useState("");
     const [fotoDespues, setFotoDespues] = useState("");
+    // RF-13: contenido real de las fotos (data URL)
+    const [fotoAntesUrl, setFotoAntesUrl] = useState("");
+    const [fotoDespuesUrl, setFotoDespuesUrl] = useState("");
     const [observaciones, setObservaciones] = useState("");
     const [modalidadPago, setModalidadPago] = useState<ModalidadPago>("efectivo");
 
@@ -143,6 +263,20 @@ function InformesPage() {
         }
     }
 
+    // RF-13: devuelve la firma del lienzo como data URL ("" si no se dibujó nada)
+    function obtenerFirma(): string {
+        const canvas = canvasRef.current;
+        if (canvas === null) {
+            return "";
+        }
+        // Un lienzo vacío del mismo tamaño sirve para saber si hay firma
+        const vacio = document.createElement("canvas");
+        vacio.width = canvas.width;
+        vacio.height = canvas.height;
+        const firma = canvas.toDataURL("image/png");
+        return firma === vacio.toDataURL("image/png") ? "" : firma;
+    }
+
     // Deja todos los campos vacíos
     function limpiarFormulario() {
         setClienteId("");
@@ -152,6 +286,8 @@ function InformesPage() {
         setDescripcion("");
         setFotoAntes("");
         setFotoDespues("");
+        setFotoAntesUrl("");
+        setFotoDespuesUrl("");
         setObservaciones("");
         setModalidadPago("efectivo");
     }
@@ -201,6 +337,9 @@ function InformesPage() {
             horaSalida: horaSalida,
             fotoAntes: fotoAntes,
             fotoDespues: fotoDespues,
+            fotoAntesUrl: fotoAntesUrl,
+            fotoDespuesUrl: fotoDespuesUrl,
+            firmaUrl: obtenerFirma(),
             observaciones: observaciones,
             modalidadPago: modalidadPago,
         };
@@ -441,6 +580,13 @@ function InformesPage() {
                             </div>
 
                             <div className="cliente-form__acciones">
+                                <button
+                                    type="button"
+                                    className="btn btn--pdf"
+                                    onClick={function () { descargarPdf(informeSeleccionado); }}
+                                >
+                                    Descargar PDF
+                                </button>
                                 <button type="button" className="btn btn--secundario" onClick={cerrarDetalle}>Cerrar</button>
                             </div>
                         </div>
@@ -518,6 +664,10 @@ function InformesPage() {
                                 onChange={function (e) {
                                     const archivo = e.target.files ? e.target.files[0] : undefined;
                                     setFotoAntes(archivo ? archivo.name : "");
+                                    setFotoAntesUrl("");
+                                    if (archivo !== undefined) {
+                                        leerComoDataUrl(archivo, setFotoAntesUrl);
+                                    }
                                 }}
                             />
                         </div>
@@ -529,6 +679,10 @@ function InformesPage() {
                                 onChange={function (e) {
                                     const archivo = e.target.files ? e.target.files[0] : undefined;
                                     setFotoDespues(archivo ? archivo.name : "");
+                                    setFotoDespuesUrl("");
+                                    if (archivo !== undefined) {
+                                        leerComoDataUrl(archivo, setFotoDespuesUrl);
+                                    }
                                 }}
                             />
                         </div>
@@ -676,6 +830,13 @@ function InformesPage() {
                             {carpetaNube(informeSeleccionado.ticket)}
                         </p>
                         <div className="cliente-form__acciones">
+                            <button
+                                type="button"
+                                className="btn btn--pdf"
+                                onClick={function () { descargarPdf(informeSeleccionado); }}
+                            >
+                                Descargar PDF
+                            </button>
                             <button type="button" className="btn btn--primario" onClick={cerrarDetalle}>Cerrar</button>
                         </div>
                     </div>

@@ -62,6 +62,10 @@ export interface Informe {
     fotoDespues?: string;
     observaciones?: string;
     modalidadPago?: ModalidadPago;
+    // RF-13: imágenes reales en formato data URL (opcionales: los datos de prueba no las tienen)
+    fotoAntesUrl?: string;
+    fotoDespuesUrl?: string;
+    firmaUrl?: string;
 }
 
 // Registro de auditoría: acceso, desconexión y acciones del sistema

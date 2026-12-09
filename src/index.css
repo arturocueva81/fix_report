@@ -1482,3 +1482,14 @@ body {
 .mapa-fila td {
   background-color: #F0F4F8;
 }
+
+/* ===== RF-13: botón de descarga del informe en PDF ===== */
+.btn--pdf {
+  background-color: #0D3B6E;
+  color: #FFFFFF;
+  border: none;
+}
+
+.btn--pdf:hover {
+  background-color: #0A2F58;
+}
