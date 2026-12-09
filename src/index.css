@@ -1189,6 +1189,7 @@ body {
   border-radius: 8px;
   background-color: #FFFFFF;
   cursor: crosshair;
+  align-self: flex-start;
   max-width: 100%;
   touch-action: none;
   margin-bottom: 0.4rem;
@@ -1198,4 +1199,84 @@ body {
   .informe-form__fila {
     grid-template-columns: 1fr;
   }
+}
+
+/* ===== RF-07: Consulta de informes propios ===== */
+.informes-filtros {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.informes-filtros label {
+  font-weight: 600;
+  color: #0D3B6E;
+}
+
+.informes-filtros__total {
+  color: #6B7280;
+  font-size: 0.85rem;
+}
+
+.estado-chip--pendiente {
+  background-color: #FEF3C7;
+  color: #92400E;
+}
+
+.estado-chip--aprobado {
+  background-color: #DCFCE7;
+  color: #2D9E5F;
+}
+
+.estado-chip--rechazado {
+  background-color: #FEE2E2;
+  color: #DC2626;
+}
+
+.modal-fondo {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-caja {
+  background: #FFFFFF;
+  border-radius: 12px;
+  padding: 1.5rem;
+  max-width: 500px;
+  width: 90%;
+  max-height: 80vh;
+  overflow-y: auto;
+  color: #1A2332;
+  box-shadow: 0 10px 30px rgba(13, 59, 110, 0.25);
+}
+
+.modal-caja__cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid #D1E3F0;
+}
+
+.modal-caja__cabecera h3 {
+  margin: 0;
+  color: #0D3B6E;
+}
+
+.detalle-fila {
+  margin: 0 0 0.5rem 0;
+  line-height: 1.4;
+}
+
+.detalle-etiqueta {
+  font-weight: 600;
+  color: #0D3B6E;
 }

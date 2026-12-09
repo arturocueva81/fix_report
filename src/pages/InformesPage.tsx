@@ -30,6 +30,11 @@ function InformesPage() {
     // Referencia al lienzo de la firma
     const canvasRef = useRef<HTMLCanvasElement>(null);
 
+    // RF-07: filtro por estado y modal de detalle
+    const [filtroEstado, setFiltroEstado] = useState<"todos" | "pendiente" | "aprobado" | "rechazado">("todos");
+    const [mostrarDetalle, setMostrarDetalle] = useState(false);
+    const [informeSeleccionado, setInformeSeleccionado] = useState<Informe | null>(null);
+
     // Lógica de dibujo de la firma (solo cuando el formulario está visible)
     useEffect(function () {
         const canvas = canvasRef.current;
@@ -191,6 +196,43 @@ function InformesPage() {
         setMostrarFormNuevo(false);
     }
 
+    // RF-07: informes propios del técnico.
+    // Se compara por id y también por nombre, porque en los datos de prueba
+    // el usuario técnico es "u002" pero sus informes usan el id "t001".
+    const propios = lista.filter(function (i) {
+        if (usuario === null) {
+            return false;
+        }
+        return i.tecnicoId === usuario.id || i.tecnicoNombre === usuario.nombre;
+    });
+
+    // Aplicar el filtro de estado
+    const informesFiltrados = propios.filter(function (i) {
+        return filtroEstado === "todos" ? true : i.estado === filtroEstado;
+    });
+
+    // Abre el modal con el informe elegido
+    function verDetalle(informe: Informe) {
+        setInformeSeleccionado(informe);
+        setMostrarDetalle(true);
+    }
+
+    function cerrarDetalle() {
+        setMostrarDetalle(false);
+        setInformeSeleccionado(null);
+    }
+
+    // Texto legible para cada estado
+    function textoEstado(estado: string) {
+        if (estado === "aprobado") {
+            return "Aprobado";
+        }
+        if (estado === "rechazado") {
+            return "Rechazado";
+        }
+        return "Pendiente";
+    }
+
     // Vista del administrador (se implementa en RF-08)
     if (esAdmin()) {
         return (
@@ -313,6 +355,115 @@ function InformesPage() {
                         <button type="button" className="btn btn--secundario" onClick={cancelarFormulario}>Cancelar</button>
                     </div>
                 </form>
+            ) : null}
+
+            {/* RF-07: filtro por estado */}
+            <div className="informes-filtros">
+                <label htmlFor="filtro-estado">Estado:</label>
+                <select
+                    id="filtro-estado"
+                    className="select-filtro"
+                    value={filtroEstado}
+                    onChange={function (e) {
+                        setFiltroEstado(e.target.value as "todos" | "pendiente" | "aprobado" | "rechazado");
+                    }}
+                >
+                    <option value="todos">Todos</option>
+                    <option value="pendiente">Pendientes</option>
+                    <option value="aprobado">Aprobados</option>
+                    <option value="rechazado">Rechazados</option>
+                </select>
+                <span className="informes-filtros__total">{informesFiltrados.length} informe(s)</span>
+            </div>
+
+            {/* RF-07: tabla de informes propios */}
+            <div className="tabla-contenedor">
+                <table className="clientes-tabla">
+                    <thead>
+                        <tr>
+                            <th>Ticket</th>
+                            <th>Título</th>
+                            <th>Cliente</th>
+                            <th>Fecha</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {informesFiltrados.length === 0 ? (
+                            <tr>
+                                <td colSpan={6}>No hay informes para mostrar.</td>
+                            </tr>
+                        ) : (
+                            informesFiltrados.map(function (i) {
+                                return (
+                                    <tr key={i.id}>
+                                        <td>{i.ticket}</td>
+                                        <td>{i.titulo}</td>
+                                        <td>{i.clienteNombre}</td>
+                                        <td>{i.fechaCreacion}</td>
+                                        <td>
+                                            <span className={`estado-chip estado-chip--${i.estado}`}>
+                                                {textoEstado(i.estado)}
+                                            </span>
+                                        </td>
+                                        <td className="tabla-acciones">
+                                            <button
+                                                type="button"
+                                                className="btn btn--secundario btn--pequeño"
+                                                onClick={function () { verDetalle(i); }}
+                                            >
+                                                Ver detalle
+                                            </button>
+                                        </td>
+                                    </tr>
+                                );
+                            })
+                        )}
+                    </tbody>
+                </table>
+            </div>
+
+            {/* RF-07: modal de detalle */}
+            {mostrarDetalle && informeSeleccionado !== null ? (
+                <div className="modal-fondo" onClick={cerrarDetalle}>
+                    <div className="modal-caja" onClick={function (e) { e.stopPropagation(); }}>
+                        <div className="modal-caja__cabecera">
+                            <h3>Informe {informeSeleccionado.ticket}</h3>
+                            <span className={`estado-chip estado-chip--${informeSeleccionado.estado}`}>
+                                {textoEstado(informeSeleccionado.estado)}
+                            </span>
+                        </div>
+                        <p className="detalle-fila"><span className="detalle-etiqueta">Título: </span>{informeSeleccionado.titulo}</p>
+                        <p className="detalle-fila"><span className="detalle-etiqueta">Cliente: </span>{informeSeleccionado.clienteNombre}</p>
+                        <p className="detalle-fila"><span className="detalle-etiqueta">Técnico: </span>{informeSeleccionado.tecnicoNombre}</p>
+                        <p className="detalle-fila"><span className="detalle-etiqueta">Fecha: </span>{informeSeleccionado.fechaCreacion}</p>
+                        <p className="detalle-fila">
+                            <span className="detalle-etiqueta">Hora entrada / salida: </span>
+                            {informeSeleccionado.horaEntrada ? informeSeleccionado.horaEntrada : "—"} / {informeSeleccionado.horaSalida ? informeSeleccionado.horaSalida : "—"}
+                        </p>
+                        <p className="detalle-fila"><span className="detalle-etiqueta">Descripción: </span>{informeSeleccionado.descripcion}</p>
+                        <p className="detalle-fila">
+                            <span className="detalle-etiqueta">Foto antes: </span>
+                            {informeSeleccionado.fotoAntes ? informeSeleccionado.fotoAntes : "Sin foto"}
+                        </p>
+                        <p className="detalle-fila">
+                            <span className="detalle-etiqueta">Foto después: </span>
+                            {informeSeleccionado.fotoDespues ? informeSeleccionado.fotoDespues : "Sin foto"}
+                        </p>
+                        <p className="detalle-fila">
+                            <span className="detalle-etiqueta">Observaciones: </span>
+                            {informeSeleccionado.observaciones ? informeSeleccionado.observaciones : "—"}
+                        </p>
+                        <p className="detalle-fila">
+                            <span className="detalle-etiqueta">Modalidad de pago: </span>
+                            {informeSeleccionado.modalidadPago ? informeSeleccionado.modalidadPago : "—"}
+                        </p>
+                        <div className="cliente-form__acciones">
+                            <button type="button" className="btn btn--primario" onClick={cerrarDetalle}>Cerrar</button>
+                        </div>
+                    </div>
+                </div>
             ) : null}
         </div>
     );
