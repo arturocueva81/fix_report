@@ -7,6 +7,11 @@ import { clientes, informes, tecnicos } from "@/data/mockData";
 // Fecha fija del prototipo (hoy)
 const FECHA_HOY = "2026-12-09";
 
+// RF-10: ruta simulada de la carpeta en la nube para cada informe
+function carpetaNube(ticket: string) {
+    return "Google Drive / FIX-REPORT / Informes / " + ticket;
+}
+
 function InformesPage() {
     const { usuario, esAdmin } = useAuth();
 
@@ -195,7 +200,12 @@ function InformesPage() {
         };
 
         setLista([nuevo, ...lista]);
-        window.alert("Informe enviado correctamente.");
+        // RF-10: respaldo simulado en la nube (no hay servidor real en el prototipo)
+        window.alert(
+            "Informe enviado correctamente.\n\n" +
+            "Respaldo en la nube: el informe " + nuevo.ticket +
+            " y sus fotografías se guardaron en la carpeta " + carpetaNube(nuevo.ticket)
+        );
         limpiarFormulario();
         setMostrarFormNuevo(false);
     }
@@ -383,6 +393,11 @@ function InformesPage() {
                             <p className="detalle-fila">
                                 <span className="detalle-etiqueta">Modalidad de pago: </span>
                                 {informeSeleccionado.modalidadPago ? informeSeleccionado.modalidadPago : "—"}
+                            </p>
+                            {/* RF-10: respaldo en la nube (simulado) */}
+                            <p className="detalle-fila">
+                                <span className="detalle-etiqueta">Respaldo en la nube: </span>
+                                {carpetaNube(informeSeleccionado.ticket)}
                             </p>
 
                             {/* Botones para cambiar el estado */}
@@ -643,6 +658,11 @@ function InformesPage() {
                         <p className="detalle-fila">
                             <span className="detalle-etiqueta">Modalidad de pago: </span>
                             {informeSeleccionado.modalidadPago ? informeSeleccionado.modalidadPago : "—"}
+                        </p>
+                        {/* RF-10: respaldo en la nube (simulado) */}
+                        <p className="detalle-fila">
+                            <span className="detalle-etiqueta">Respaldo en la nube: </span>
+                            {carpetaNube(informeSeleccionado.ticket)}
                         </p>
                         <div className="cliente-form__acciones">
                             <button type="button" className="btn btn--primario" onClick={cerrarDetalle}>Cerrar</button>
