@@ -2,6 +2,7 @@ import { useState, Fragment } from "react";
 import type { FormEvent } from "react";
 import type { Cliente } from "@/types";
 import { clientes, informes } from "@/data/mockData";
+import { MapaCliente } from "@/components/MapaCliente";
 
 // ===== Datos del formulario (sin totalServicios, que no se edita) =====
 interface FormCliente {
@@ -42,6 +43,8 @@ function ClientesPage() {
     const [soloCandidatos, setSoloCandidatos] = useState(false);
     // RF-11: id del cliente cuyo historial está desplegado ("" = ninguno)
     const [historialAbierto, setHistorialAbierto] = useState("");
+    // RF-12: id del cliente cuyo mapa está desplegado ("" = ninguno)
+    const [mapaAbierto, setMapaAbierto] = useState("");
 
     // RF-11: un cliente es candidato si supera el mínimo de servicios
     function esCandidato(cliente: Cliente): boolean {
@@ -51,6 +54,11 @@ function ClientesPage() {
     // RF-11: abre o cierra el historial de un cliente
     function alternarHistorial(id: string) {
         setHistorialAbierto(historialAbierto === id ? "" : id);
+    }
+
+    // RF-12: abre o cierra el mapa de un cliente
+    function alternarMapa(id: string) {
+        setMapaAbierto(mapaAbierto === id ? "" : id);
     }
 
     // RF-11: lista que se muestra en la tabla según el filtro
@@ -261,6 +269,12 @@ function ClientesPage() {
                                             </button>
                                             <button
                                                 className="btn btn--secundario btn--pequeño"
+                                                onClick={function () { alternarMapa(c.id); }}
+                                            >
+                                                {mapaAbierto === c.id ? "Ocultar mapa" : "Ver mapa"}
+                                            </button>
+                                            <button
+                                                className="btn btn--secundario btn--pequeño"
                                                 onClick={function () { abrirEditar(c); }}
                                             >
                                                 Editar
@@ -307,6 +321,14 @@ function ClientesPage() {
                                                     </tbody>
                                                 </table>
                                             )}
+                                        </td>
+                                    </tr>
+                                ) : null}
+                                {/* RF-12: fila desplegable con el mapa del local */}
+                                {mapaAbierto === c.id ? (
+                                    <tr className="mapa-fila">
+                                        <td colSpan={6}>
+                                            <MapaCliente nombre={c.nombre} direccion={c.direccion} />
                                         </td>
                                     </tr>
                                 ) : null}

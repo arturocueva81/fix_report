@@ -3,6 +3,7 @@ import type { FormEvent } from "react";
 import type { Informe, ModalidadPago, EstadoInforme } from "@/types";
 import { useAuth } from "@/context/AuthContext";
 import { clientes, informes, tecnicos } from "@/data/mockData";
+import { MapaCliente } from "@/components/MapaCliente";
 
 // Fecha fija del prototipo (hoy)
 const FECHA_HOY = "2026-12-09";
@@ -163,6 +164,11 @@ function InformesPage() {
         limpiarFormulario();
         setMostrarFormNuevo(false);
     }
+
+    // RF-12: cliente seleccionado en el formulario (undefined si no hay ninguno)
+    const clienteElegido = clientes.find(function (c) {
+        return c.id === clienteId;
+    });
 
     // Guarda el nuevo informe
     function handleSubmit(e: FormEvent) {
@@ -476,6 +482,11 @@ function InformesPage() {
                             <input type="date" value={FECHA_HOY} readOnly />
                         </div>
                     </div>
+
+                    {/* RF-12: mapa del local del cliente seleccionado */}
+                    {clienteElegido !== undefined ? (
+                        <MapaCliente nombre={clienteElegido.nombre} direccion={clienteElegido.direccion} />
+                    ) : null}
 
                     <div className="informe-form__fila">
                         <div className="informe-form__campo">
