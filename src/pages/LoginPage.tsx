@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -13,7 +14,7 @@ function LoginPage() {
     const { login } = useAuth();
     const navigate = useNavigate();
 
-    function handleSubmit(event: React.FormEvent) {
+    function handleSubmit(event: FormEvent) {
         event.preventDefault();
         setError("");
         const exitoso = login(email, password);
@@ -27,25 +28,12 @@ function LoginPage() {
     return (
         <div className="login-page">
 
-            {/* Panel izquierdo — tres imágenes con separadores diagonales */}
             <div className="login-page__imagen">
-
-                {/* Franja 1: Electrodomésticos */}
                 <div className="login-page__franja login-page__franja--1"></div>
-
-                {/* Separador inclinado difuminado entre franja 1 y 2 */}
                 <div className="login-page__sep login-page__sep--1"></div>
-
-                {/* Franja 2: Celulares */}
                 <div className="login-page__franja login-page__franja--2"></div>
-
-                {/* Separador inclinado difuminado entre franja 2 y 3 */}
                 <div className="login-page__sep login-page__sep--2"></div>
-
-                {/* Franja 3: Línea blanca */}
                 <div className="login-page__franja login-page__franja--3"></div>
-
-                {/* Overlay oscuro con logo — encima de todo */}
                 <div className="login-page__imagen-overlay">
                     <div className="login-page__imagen-contenido">
                         <Wrench size={48} className="login-page__imagen-icono" />
@@ -55,10 +43,8 @@ function LoginPage() {
                         </p>
                     </div>
                 </div>
-
             </div>
 
-            {/* Panel derecho — formulario */}
             <div className="login-page__formulario">
                 <div className="login-card">
 

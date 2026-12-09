@@ -15,7 +15,7 @@ const AuthContext = createContext<AuthContextType | null>(null);
 function AuthProvider({ children }: { children: ReactNode }) {
     const [usuario, setUsuario] = useState<Usuario | null>(null);
 
-    function login(email: string, password: string): boolean {
+    function login(email: string, _password: string): boolean {
         // Con mockData: cualquier contraseña es válida, solo verifica el email
         const encontrado = usuarios.find(function (u) {
             return u.email === email;

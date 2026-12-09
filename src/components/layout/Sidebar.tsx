@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import {
@@ -15,7 +16,7 @@ import {
 interface MenuItem {
     ruta: string;
     etiqueta: string;
-    icono: React.ReactNode;
+    icono: ReactNode;
     soloAdmin: boolean;
 }
 
@@ -62,7 +63,6 @@ function Sidebar() {
     return (
         <aside className={colapsado ? "sidebar sidebar--colapsado" : "sidebar"}>
 
-            {/* Cabecera con logo y botón de colapsar */}
             <div className="sidebar__header">
                 {colapsado ? null : (
                     <div className="sidebar__logo">
@@ -75,15 +75,12 @@ function Sidebar() {
                 </button>
             </div>
 
-            {/* Menú de navegación */}
             <nav className="sidebar__nav">
                 {menuItems.map(function (item) {
                     if (item.soloAdmin === true && esAdmin() !== true) {
                         return null;
                     }
-
                     const estaActivo = location.pathname === item.ruta;
-
                     return (
                         <Link
                             key={item.ruta}
@@ -99,7 +96,6 @@ function Sidebar() {
                 })}
             </nav>
 
-            {/* Pie con nombre de usuario y botón de salir */}
             <div className="sidebar__footer">
                 {colapsado ? null : (
                     <div className="sidebar__usuario">
