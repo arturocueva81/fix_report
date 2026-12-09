@@ -12,6 +12,7 @@ import {
     ChevronRight,
     Wrench,
     UsersRound,
+    CalendarClock,
 } from "lucide-react";
 
 interface MenuItem {
@@ -50,6 +51,12 @@ const menuItems: MenuItem[] = [
         ruta: "/equipos",
         etiqueta: "Equipos",
         icono: <UsersRound size={20} />,
+        soloAdmin: true,
+    },
+    {
+        ruta: "/cronogramas",
+        etiqueta: "Cronogramas",
+        icono: <CalendarClock size={20} />,
         soloAdmin: true,
     },
 ];

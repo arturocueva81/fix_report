@@ -8,6 +8,7 @@ import { InformesPage } from "@/pages/InformesPage";
 import { ClientesPage } from "@/pages/ClientesPage";
 import { TecnicosPage } from "@/pages/TecnicosPage";
 import { EquiposPage } from "@/pages/EquiposPage";
+import { CronogramasPage } from "@/pages/CronogramasPage";
 
 interface RutaProps {
     children: ReactNode;
@@ -116,6 +117,18 @@ function App() {
                             <AdminRoute>
                                 <AppLayout>
                                     <EquiposPage />
+                                </AppLayout>
+                            </AdminRoute>
+                        }
+                    />
+
+                    {/* Solo administrador */}
+                    <Route
+                        path="/cronogramas"
+                        element={
+                            <AdminRoute>
+                                <AppLayout>
+                                    <CronogramasPage />
                                 </AppLayout>
                             </AdminRoute>
                         }

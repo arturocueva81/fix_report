@@ -1095,3 +1095,35 @@ body {
   color: #1A2332;
   cursor: pointer;
 }
+
+
+/* ===== RF-05: Cronogramas ===== */
+
+.cronogramas-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+/* Etiqueta de estado del horario */
+.estado-horario {
+  display: inline-block;
+  padding: 0.2rem 0.625rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.estado-horario--disponible {
+  background-color: #d1fae5;
+  color: #065f46;
+}
+
+.estado-horario--ocupado {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
