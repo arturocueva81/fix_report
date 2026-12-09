@@ -48,6 +48,11 @@ function LoginPage() {
             <div className="login-page__formulario">
                 <div className="login-card">
 
+                    {/* Insignia de marca: llave en cuadro degradado azul→verde */}
+                    <div className="login-card__badge">
+                        <Wrench size={20} />
+                    </div>
+
                     <div className="login-card__logo">
                         <h1 className="login-card__titulo">Iniciar sesión</h1>
                         <p className="login-card__subtitulo">Ingresa tus credenciales para continuar</p>

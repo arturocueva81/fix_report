@@ -436,12 +436,108 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #FFFFFF;
-  padding: 2rem;
+  /*
+    Degradado diagonal que combina los colores de la paleta easyfix:
+    - Inicio (#EAF4FF): azul muy claro derivado del azul marino #0D3B6E.
+    - Medio  (#F0F4F8): gris azulado neutro (bg-app de la paleta).
+    - Final  (#E6F3ED): verde muy claro derivado del verde acento #2D9E5F.
+    155deg hace el ángulo ligeramente diagonal de arriba-izquierda
+    a abajo-derecha, dando sensación de profundidad.
+  */
+  background: linear-gradient(155deg, #EAF4FF 0%, #F0F4F8 50%, #E6F3ED 100%);
+  padding: 2.5rem;
+  position: relative;  /* necesario para los pseudo-elementos ::before y ::after */
+  overflow: hidden;    /* oculta las partes de los círculos que salen del panel */
 }
 
+/*
+  Círculos decorativos de fondo.
+  Son formas geométricas suaves (semi-transparentes) que añaden
+  profundidad visual sin distraer del formulario.
+  pointer-events: none garantiza que no bloqueen el clic en el formulario.
+*/
+
+/* Círculo grande — esquina superior derecha, en verde suave */
+.login-page__formulario::before {
+  content: "";
+  position: absolute;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  background: rgba(45, 158, 95, 0.09);
+  top: -100px;
+  right: -100px;
+  pointer-events: none;
+}
+
+/* Círculo mediano — esquina inferior izquierda, en azul suave */
+.login-page__formulario::after {
+  content: "";
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: rgba(13, 59, 110, 0.08);
+  bottom: -70px;
+  left: -60px;
+  pointer-events: none;
+}
+
+/*
+  Tarjeta del formulario.
+  - background #FFFFFF: blanco sólido para contrastar con el degradado del panel.
+  - border-radius 1rem: esquinas redondeadas (16 px), diseño moderno.
+  - border: borde en azul celeste muy claro (#D1E3F0) de la paleta.
+  - box-shadow: sombra en dos capas con tono azul marino para suavidad.
+  - overflow: hidden para que ::before (barra de acento) no salga de la tarjeta.
+  - position + z-index: queda encima de los círculos decorativos del panel.
+*/
 .login-card {
   width: 100%;
+  background: #FFFFFF;
+  border-radius: 1rem;
+  border: 1px solid #D1E3F0;
+  box-shadow:
+    0 4px 24px rgba(13, 59, 110, 0.10),
+    0 1px 4px  rgba(13, 59, 110, 0.06);
+  padding: 2rem;
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+}
+
+/*
+  Barra de acento superior de la tarjeta.
+  Gradiente azul marino → verde: identidad visual FIX-REPORT.
+  height 4px: delgada pero visible, señal de marca.
+*/
+.login-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(to right, #0D3B6E 0%, #2D9E5F 100%);
+}
+
+/*
+  Insignia de marca (ícono de llave dentro de un cuadro redondeado).
+  - Gradiente diagonal idéntico al de la barra de acento.
+  - border-radius 12px: forma de "app icon" (cuadrado redondeado).
+  - box-shadow con color verde semi-transparente: halo de marca.
+*/
+.login-card__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #0D3B6E 0%, #2D9E5F 100%);
+  color: #FFFFFF;
+  margin-bottom: 1.25rem;
+  box-shadow: 0 4px 12px rgba(45, 158, 95, 0.30);
 }
 
 .login-card__logo {
@@ -515,6 +611,13 @@ body {
   .login-page__formulario {
     width: 100%;
     min-height: 100vh;
+    /* Menos padding lateral en pantallas pequeñas */
+    padding: 1.5rem;
+  }
+
+  /* La tarjeta reduce su padding interior en móvil */
+  .login-card {
+    padding: 1.5rem;
   }
 }
 
