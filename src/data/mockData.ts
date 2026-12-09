@@ -1,4 +1,4 @@
-import { Usuario, Cliente, Tecnico, Informe } from "@/types";
+import type { Usuario, Cliente, Tecnico, Informe } from "@/types";
 
 export const usuarios: Usuario[] = [
     {
