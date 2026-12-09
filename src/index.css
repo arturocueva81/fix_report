@@ -1,0 +1,526 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/inter";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --font-heading: var(--font-sans);
+    --font-sans: 'Inter Variable', sans-serif;
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+    --background: oklch(1 0 0);
+    --foreground: oklch(0.145 0 0);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.145 0 0);
+    --popover: oklch(1 0 0);
+    --popover-foreground: oklch(0.145 0 0);
+    --primary: oklch(0.205 0 0);
+    --primary-foreground: oklch(0.985 0 0);
+    --secondary: oklch(0.97 0 0);
+    --secondary-foreground: oklch(0.205 0 0);
+    --muted: oklch(0.97 0 0);
+    --muted-foreground: oklch(0.556 0 0);
+    --accent: oklch(0.97 0 0);
+    --accent-foreground: oklch(0.205 0 0);
+    --destructive: oklch(0.577 0.245 27.325);
+    --border: oklch(0.922 0 0);
+    --input: oklch(0.922 0 0);
+    --ring: oklch(0.708 0 0);
+    --chart-1: oklch(0.87 0 0);
+    --chart-2: oklch(0.556 0 0);
+    --chart-3: oklch(0.439 0 0);
+    --chart-4: oklch(0.371 0 0);
+    --chart-5: oklch(0.269 0 0);
+    --radius: 0.625rem;
+    --sidebar: oklch(0.985 0 0);
+    --sidebar-foreground: oklch(0.145 0 0);
+    --sidebar-primary: oklch(0.205 0 0);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+    --sidebar-accent: oklch(0.97 0 0);
+    --sidebar-accent-foreground: oklch(0.205 0 0);
+    --sidebar-border: oklch(0.922 0 0);
+    --sidebar-ring: oklch(0.708 0 0);
+}
+
+.dark {
+    --background: oklch(0.145 0 0);
+    --foreground: oklch(0.985 0 0);
+    --card: oklch(0.205 0 0);
+    --card-foreground: oklch(0.985 0 0);
+    --popover: oklch(0.205 0 0);
+    --popover-foreground: oklch(0.985 0 0);
+    --primary: oklch(0.922 0 0);
+    --primary-foreground: oklch(0.205 0 0);
+    --secondary: oklch(0.269 0 0);
+    --secondary-foreground: oklch(0.985 0 0);
+    --muted: oklch(0.269 0 0);
+    --muted-foreground: oklch(0.708 0 0);
+    --accent: oklch(0.269 0 0);
+    --accent-foreground: oklch(0.985 0 0);
+    --destructive: oklch(0.704 0.191 22.216);
+    --border: oklch(1 0 0 / 10%);
+    --input: oklch(1 0 0 / 15%);
+    --ring: oklch(0.556 0 0);
+    --chart-1: oklch(0.87 0 0);
+    --chart-2: oklch(0.556 0 0);
+    --chart-3: oklch(0.439 0 0);
+    --chart-4: oklch(0.371 0 0);
+    --chart-5: oklch(0.269 0 0);
+    --sidebar: oklch(0.205 0 0);
+    --sidebar-foreground: oklch(0.985 0 0);
+    --sidebar-primary: oklch(0.488 0.243 264.376);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+    --sidebar-accent: oklch(0.269 0 0);
+    --sidebar-accent-foreground: oklch(0.985 0 0);
+    --sidebar-border: oklch(1 0 0 / 10%);
+    --sidebar-ring: oklch(0.556 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    }
+  body {
+    @apply bg-background text-foreground;
+    }
+  html {
+    @apply font-sans;
+    }
+}
+
+/* ===== Colores de marca FIX-REPORT ===== */
+@theme {
+  --color-brand-dark: #0F172A;
+  --color-brand-mid: #1E293B;
+  --color-brand-accent: #2563EB;
+  --color-brand-muted: #64748B;
+  --color-surface: #F8FAFC;
+  --color-border-light: #E2E8F0;
+}
+
+/* ===== Base ===== */
+body {
+  font-family: "Inter", sans-serif;
+  background-color: #F8FAFC;
+  color: #0F172A;
+}
+
+/* ===== App Layout ===== */
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.app-layout__contenido {
+  flex: 1;
+  padding: 1.5rem;
+  overflow-y: auto;
+}
+
+/* ===== Sidebar ===== */
+.sidebar {
+  width: 240px;
+  min-height: 100vh;
+  background-color: #0F172A;
+  color: #F8FAFC;
+  display: flex;
+  flex-direction: column;
+  transition: width 0.3s ease;
+  flex-shrink: 0;
+}
+
+.sidebar--colapsado {
+  width: 64px;
+}
+
+.sidebar__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem;
+  border-bottom: 1px solid #1E293B;
+  min-height: 64px;
+}
+
+.sidebar__logo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #2563EB;
+}
+
+.sidebar__titulo {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #F8FAFC;
+}
+
+.sidebar__toggle {
+  background: none;
+  border: none;
+  color: #64748B;
+  cursor: pointer;
+  padding: 0.25rem;
+  border-radius: 0.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sidebar__toggle:hover {
+  color: #F8FAFC;
+  background-color: #1E293B;
+}
+
+.sidebar__nav {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 0.75rem 0;
+  gap: 0.25rem;
+}
+
+.sidebar__link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 1rem;
+  color: #64748B;
+  text-decoration: none;
+  transition: background-color 0.2s, color 0.2s;
+  border-radius: 0.375rem;
+  margin: 0 0.5rem;
+}
+
+.sidebar__link:hover {
+  background-color: #1E293B;
+  color: #F8FAFC;
+}
+
+.sidebar__link--activo {
+  background-color: #2563EB;
+  color: #F8FAFC;
+}
+
+.sidebar__link--activo:hover {
+  background-color: #2563EB;
+}
+
+.sidebar__link-icono {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+
+.sidebar__link-texto {
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.sidebar__footer {
+  padding: 1rem;
+  border-top: 1px solid #1E293B;
+}
+
+.sidebar__usuario {
+  margin-bottom: 0.75rem;
+}
+
+.sidebar__usuario-nombre {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #F8FAFC;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar__usuario-rol {
+  font-size: 0.75rem;
+  color: #64748B;
+  text-transform: capitalize;
+}
+
+.sidebar__logout {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  background: none;
+  border: none;
+  color: #64748B;
+  cursor: pointer;
+  padding: 0.5rem;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  transition: color 0.2s, background-color 0.2s;
+}
+
+.sidebar__logout:hover {
+  color: #F8FAFC;
+  background-color: #1E293B;
+}
+
+/* ===== Login Page ===== */
+.login-page {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ── Contenedor del panel izquierdo ── */
+.login-page__imagen {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+/*
+  Cada franja ocupa TODO el contenedor (inset: 0)
+  y se recorta en diagonal con clip-path.
+  El orden de los puntos en polygon() es:
+  superior-izquierdo, superior-derecho,
+  inferior-derecho, inferior-izquierdo.
+*/
+
+/* Franja 1 — Electrodomésticos (tercio superior) */
+.login-page__franja--1 {
+  position: absolute;
+  inset: 0;
+  background-image: url("https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1200&q=80");
+  background-size: cover;
+  background-position: center top;
+  clip-path: polygon(0 0, 100% 0, 100% 36%, 0 28%);
+}
+
+/* Franja 2 — Celulares (tercio medio) */
+.login-page__franja--2 {
+  position: absolute;
+  inset: 0;
+  background-image: url("https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=1200&q=80");
+  background-size: cover;
+  background-position: center center;
+  clip-path: polygon(0 28%, 100% 36%, 100% 68%, 0 60%);
+}
+
+/* Franja 3 — Línea blanca (tercio inferior) */
+.login-page__franja--3 {
+  position: absolute;
+  inset: 0;
+  background-image: url("https://images.unsplash.com/photo-1584568694244-14fbdf83bd30?w=1200&q=80");
+  background-size: cover;
+  background-position: center bottom;
+  clip-path: polygon(0 60%, 100% 68%, 100% 100%, 0 100%);
+}
+
+/*
+  Separadores inclinados difuminados.
+  - Se extienden más allá del contenedor (left/right negativos)
+    para que el blur no quede cortado en los bordes.
+  - filter: blur() crea el efecto de difuminado.
+  - transform: skewY() inclina el div para que siga
+    el mismo ángulo de los clip-path de arriba.
+  - z-index: 2 los pone encima de las franjas.
+*/
+.login-page__sep {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  height: 28px;
+  background: rgba(15, 23, 42, 0.65);
+  filter: blur(14px);
+  transform: skewY(4deg);
+  z-index: 2;
+}
+
+/* Separador entre franja 1 y franja 2 — a la mitad del corte (28%+36%)/2 = 32% */
+.login-page__sep--1 {
+  top: calc(32% - 14px);
+}
+
+/* Separador entre franja 2 y franja 3 — a la mitad del corte (60%+68%)/2 = 64% */
+.login-page__sep--2 {
+  top: calc(64% - 14px);
+}
+
+/* Overlay oscuro con degradado — encima de franjas y separadores */
+.login-page__imagen-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(15, 23, 42, 0.95) 0%,
+    rgba(15, 23, 42, 0.25) 55%,
+    rgba(15, 23, 42, 0.0) 100%
+  );
+  display: flex;
+  align-items: flex-end;
+  padding: 2.5rem;
+  z-index: 3;
+}
+
+.login-page__imagen-contenido {
+  color: #F8FAFC;
+}
+
+.login-page__imagen-icono {
+  color: #2563EB;
+  margin-bottom: 0.75rem;
+}
+
+.login-page__imagen-titulo {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.5rem;
+}
+
+.login-page__imagen-frase {
+  font-size: 1rem;
+  color: #94A3B8;
+  max-width: 320px;
+  line-height: 1.6;
+}
+
+/* ── Panel derecho — formulario ── */
+.login-page__formulario {
+  width: 420px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #F8FAFC;
+  padding: 2rem;
+}
+
+.login-card {
+  width: 100%;
+}
+
+.login-card__logo {
+  margin-bottom: 1.75rem;
+}
+
+.login-card__titulo {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #0F172A;
+}
+
+.login-card__subtitulo {
+  font-size: 0.875rem;
+  color: #64748B;
+  margin-top: 0.25rem;
+}
+
+.login-card__form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.login-card__campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.login-card__error {
+  font-size: 0.875rem;
+  color: #DC2626;
+  background-color: #FEF2F2;
+  border: 1px solid #FECACA;
+  border-radius: 0.375rem;
+  padding: 0.5rem 0.75rem;
+}
+
+.login-card__boton {
+  width: 100%;
+  margin-top: 0.5rem;
+}
+
+.login-card__ayuda {
+  margin-top: 1.5rem;
+  padding: 0.75rem;
+  background-color: #E2E8F0;
+  border-radius: 0.5rem;
+  font-size: 0.75rem;
+  color: #64748B;
+}
+
+.login-card__ayuda-titulo {
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+  color: #0F172A;
+}
+
+/* Responsive: en móvil se oculta el panel de imagen */
+@media (max-width: 768px) {
+  .login-page {
+    flex-direction: column;
+  }
+
+  .login-page__imagen {
+    display: none;
+  }
+
+  .login-page__formulario {
+    width: 100%;
+    min-height: 100vh;
+  }
+}
+
+/* ===== Páginas placeholder ===== */
+.pagina-titulo {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #0F172A;
+  margin-bottom: 0.25rem;
+}
+
+.pagina-subtitulo {
+  font-size: 0.875rem;
+  color: #64748B;
+}
