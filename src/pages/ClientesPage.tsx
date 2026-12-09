@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useState, Fragment } from "react";
 import type { FormEvent } from "react";
 import type { Cliente } from "@/types";
-import { clientes } from "@/data/mockData";
+import { clientes, informes } from "@/data/mockData";
 
 // ===== Datos del formulario (sin totalServicios, que no se edita) =====
 interface FormCliente {
@@ -15,6 +15,20 @@ interface FormCliente {
 // Formulario vacío: se usa al crear y al cancelar
 const FORM_VACIO: FormCliente = { id: "", nombre: "", telefono: "", email: "", direccion: "" };
 
+// RF-11: valor inicial del mínimo de servicios para promoción
+const MINIMO_PROMOCION_INICIAL = 6;
+
+// RF-11: texto legible para cada estado de informe
+function textoEstado(estado: string): string {
+    if (estado === "aprobado") {
+        return "Aprobado";
+    }
+    if (estado === "rechazado") {
+        return "Rechazado";
+    }
+    return "Pendiente";
+}
+
 // ===== Página: Clientes / Locales (RF-02) =====
 function ClientesPage() {
     // Copia local de los clientes de mockData (los cambios no salen de esta página)
@@ -22,6 +36,27 @@ function ClientesPage() {
     const [form, setForm] = useState<FormCliente>(FORM_VACIO);
     const [mostrarForm, setMostrarForm] = useState(false);
     const [editando, setEditando] = useState(false); // true = editar, false = crear
+
+    // RF-11: mínimo definido por el administrador y filtro de candidatos
+    const [minimoPromocion, setMinimoPromocion] = useState(MINIMO_PROMOCION_INICIAL);
+    const [soloCandidatos, setSoloCandidatos] = useState(false);
+    // RF-11: id del cliente cuyo historial está desplegado ("" = ninguno)
+    const [historialAbierto, setHistorialAbierto] = useState("");
+
+    // RF-11: un cliente es candidato si supera el mínimo de servicios
+    function esCandidato(cliente: Cliente): boolean {
+        return cliente.totalServicios > minimoPromocion;
+    }
+
+    // RF-11: abre o cierra el historial de un cliente
+    function alternarHistorial(id: string) {
+        setHistorialAbierto(historialAbierto === id ? "" : id);
+    }
+
+    // RF-11: lista que se muestra en la tabla según el filtro
+    const clientesVisibles = lista.filter(function (c) {
+        return soloCandidatos ? esCandidato(c) : true;
+    });
 
     // Abre el formulario vacío para registrar un cliente nuevo
     function abrirNuevo() {
@@ -155,6 +190,30 @@ function ClientesPage() {
                 </form>
             ) : null}
 
+            {/* RF-11: filtro de candidatos a promoción */}
+            <div className="promocion-filtros">
+                <div className="promocion-filtros__grupo">
+                    <label htmlFor="minimo-promocion">Mínimo de servicios para promoción:</label>
+                    <input
+                        id="minimo-promocion"
+                        className="promocion-filtros__numero"
+                        type="number"
+                        min={0}
+                        value={minimoPromocion}
+                        onChange={function (e) { setMinimoPromocion(Number(e.target.value)); }}
+                    />
+                </div>
+                <label className="promocion-filtros__casilla">
+                    <input
+                        type="checkbox"
+                        checked={soloCandidatos}
+                        onChange={function (e) { setSoloCandidatos(e.target.checked); }}
+                    />
+                    Mostrar solo candidatos a promoción
+                </label>
+                <span className="promocion-filtros__total">{clientesVisibles.length} cliente(s)</span>
+            </div>
+
             {/* Tabla de clientes */}
             <div className="tabla-contenedor">
                 <table className="clientes-tabla">
@@ -169,16 +228,37 @@ function ClientesPage() {
                         </tr>
                     </thead>
                     <tbody>
-                        {lista.map(function (c) {
+                        {clientesVisibles.length === 0 ? (
+                            <tr>
+                                <td colSpan={6}>Ningún cliente supera el mínimo de servicios.</td>
+                            </tr>
+                        ) : null}
+                        {clientesVisibles.map(function (c) {
+                            // RF-11: informes de este cliente (historial de servicios)
+                            const historial = informes.filter(function (i) {
+                                return i.clienteId === c.id;
+                            });
                             return (
-                                <tr key={c.id}>
+                                <Fragment key={c.id}>
+                                <tr>
                                     <td>{c.nombre}</td>
                                     <td>{c.direccion}</td>
                                     <td>{c.telefono}</td>
                                     <td>{c.email}</td>
-                                    <td>{c.totalServicios}</td>
+                                    <td>
+                                        {c.totalServicios}
+                                        {esCandidato(c) ? (
+                                            <span className="chip-promocion">Candidato a promoción</span>
+                                        ) : null}
+                                    </td>
                                     <td>
                                         <div className="tabla-acciones">
+                                            <button
+                                                className="btn btn--secundario btn--pequeño"
+                                                onClick={function () { alternarHistorial(c.id); }}
+                                            >
+                                                {historialAbierto === c.id ? "Ocultar historial" : "Historial"}
+                                            </button>
                                             <button
                                                 className="btn btn--secundario btn--pequeño"
                                                 onClick={function () { abrirEditar(c); }}
@@ -194,6 +274,43 @@ function ClientesPage() {
                                         </div>
                                     </td>
                                 </tr>
+                                {/* RF-11: fila desplegable con el historial de servicios */}
+                                {historialAbierto === c.id ? (
+                                    <tr className="historial-cliente">
+                                        <td colSpan={6}>
+                                            <p className="historial-cliente__titulo">
+                                                Historial de servicios de {c.nombre} ({historial.length})
+                                            </p>
+                                            {historial.length === 0 ? (
+                                                <p className="historial-cliente__vacio">Este cliente aún no tiene informes.</p>
+                                            ) : (
+                                                <table className="historial-cliente__tabla">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Ticket</th>
+                                                            <th>Fecha</th>
+                                                            <th>Título</th>
+                                                            <th>Estado</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        {historial.map(function (i) {
+                                                            return (
+                                                                <tr key={i.id}>
+                                                                    <td>{i.ticket}</td>
+                                                                    <td>{i.fechaCreacion}</td>
+                                                                    <td>{i.titulo}</td>
+                                                                    <td>{textoEstado(i.estado)}</td>
+                                                                </tr>
+                                                            );
+                                                        })}
+                                                    </tbody>
+                                                </table>
+                                            )}
+                                        </td>
+                                    </tr>
+                                ) : null}
+                                </Fragment>
                             );
                         })}
                     </tbody>

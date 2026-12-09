@@ -1331,3 +1331,106 @@ body {
     align-items: flex-start;
   }
 }
+
+/* ===== RF-11: seguimiento de clientes y promociones ===== */
+.promocion-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  background-color: #E8F4FF;
+  border: 1px solid #D1E3F0;
+  border-radius: 0.75rem;
+}
+
+.promocion-filtros__grupo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #0D3B6E;
+}
+
+.promocion-filtros__numero {
+  width: 70px;
+  padding: 0.375rem 0.5rem;
+  border: 1px solid #D1E3F0;
+  border-radius: 0.5rem;
+  background-color: #FFFFFF;
+  color: #1A2332;
+}
+
+.promocion-filtros__casilla {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.875rem;
+  color: #1A2332;
+  cursor: pointer;
+}
+
+.promocion-filtros__total {
+  font-size: 0.8125rem;
+  color: #6B7280;
+}
+
+/* Etiqueta verde junto al número de servicios */
+.chip-promocion {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  background-color: #2D9E5F;
+  color: #FFFFFF;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Fila desplegable con el historial del cliente */
+.historial-cliente td {
+  background-color: #F0F4F8;
+}
+
+.historial-cliente__titulo {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #0D3B6E;
+  margin-bottom: 0.5rem;
+}
+
+.historial-cliente__vacio {
+  font-size: 0.8125rem;
+  color: #6B7280;
+}
+
+.historial-cliente__tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+  background-color: #FFFFFF;
+}
+
+.historial-cliente__tabla th,
+.historial-cliente__tabla td {
+  padding: 0.375rem 0.625rem;
+  border-bottom: 1px solid #D1E3F0;
+  text-align: left;
+  background-color: #FFFFFF;
+  color: #1A2332;
+}
+
+.historial-cliente__tabla th {
+  color: #6B7280;
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .promocion-filtros {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
