@@ -953,3 +953,61 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ===== RF-03: Usuarios / Técnicos ===== */
+
+/* Fila superior: filtro a la izquierda, botón a la derecha */
+.tecnicos-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 1.25rem 0;
+}
+
+.tecnicos-filtros {
+  display: flex;
+  gap: 0.75rem;
+}
+
+/* Etiqueta de estado (se reutiliza en informes) */
+.estado-chip {
+  display: inline-block;
+  padding: 0.2rem 0.625rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.estado-chip--activo {
+  background-color: #d1fae5;
+  color: #065f46;
+}
+
+.estado-chip--inactivo {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+/* Selector de filtro */
+.select-filtro {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #D1E3F0;
+  border-radius: 0.5rem;
+  background-color: #FFFFFF;
+  font-size: 0.875rem;
+  color: #1A2332;
+  cursor: pointer;
+}
+
+/* Checkbox con su texto en la misma línea */
+.campo-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+  cursor: pointer;
+}
