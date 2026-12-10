@@ -11,6 +11,8 @@ import {
     calcularHoras,
     textoEstado,
 } from "@/utils/filtros";
+import { GraficoDinamico } from "@/components/GraficoDinamico";
+import { datosPorEstado, datosPorMes } from "@/utils/graficos";
 
 // ===== Página: Mi Dashboard (solo informes del técnico en sesión) =====
 function TecnicoDashboardPage() {
@@ -145,6 +147,12 @@ function TecnicoDashboardPage() {
                         <p className="tarjeta-indicador__valor">{horasTotales}</p>
                     </div>
                 </div>
+            </div>
+
+            {/* Gráficos de mis informes (reaccionan a los filtros) */}
+            <div className="dashboard__graficos">
+                <GraficoDinamico titulo="Mis informes por estado" datos={datosPorEstado(filtrados)} />
+                <GraficoDinamico titulo="Mis informes por mes" datos={datosPorMes(filtrados)} />
             </div>
 
             {/* Tabla de informes */}

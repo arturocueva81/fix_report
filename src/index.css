@@ -1780,3 +1780,51 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== Gráficos dinámicos (Recharts) ===== */
+.grafico-card {
+  background-color: #FFFFFF;
+  border: 1px solid #D1E3F0;
+  border-radius: 0.75rem;
+  padding: 1rem 1.25rem;
+  min-width: 0;
+}
+
+.grafico-card__cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.grafico-card__titulo {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #0D3B6E;
+}
+
+.grafico-card__selector {
+  padding: 0.3rem 0.5rem;
+  border: 1px solid #D1E3F0;
+  border-radius: 0.5rem;
+  background-color: #FFFFFF;
+  font-size: 0.8125rem;
+  color: #1A2332;
+}
+
+.grafico-card__lienzo {
+  width: 100%;
+  font-size: 0.75rem;
+}
+
+@media (max-width: 768px) {
+  .grafico-card {
+    width: 100%;
+    padding: 0.75rem;
+  }
+
+  .grafico-card__cabecera {
+    flex-wrap: wrap;
+  }
+}
