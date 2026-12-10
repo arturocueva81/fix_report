@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import type { Tecnico } from "@/types";
-import { tecnicos } from "@/data/mockData";
+import { getTecnicos, saveTecnicos } from "@/data/db";
 
 // ===== Datos del formulario =====
 interface FormTecnico {
@@ -29,12 +29,18 @@ const FORM_VACIO: FormTecnico = {
 
 // ===== Página: Usuarios / Técnicos (RF-03) =====
 function TecnicosPage() {
-    // Copia local de los técnicos de mockData
-    const [lista, setLista] = useState<Tecnico[]>([...tecnicos]);
+    // Los técnicos se leen de la base de datos compartida (localStorage)
+    const [lista, setLista] = useState<Tecnico[]>(getTecnicos);
     const [filtroEstado, setFiltroEstado] = useState<FiltroEstado>("todos");
     const [form, setForm] = useState<FormTecnico>(FORM_VACIO);
     const [mostrarForm, setMostrarForm] = useState(false);
     const [editando, setEditando] = useState(false);
+
+    // Cambia la lista en pantalla y la guarda en la base de datos
+    function actualizarLista(nueva: Tecnico[]) {
+        setLista(nueva);
+        saveTecnicos(nueva);
+    }
 
     // Lista que se muestra según el filtro elegido
     const listaFiltrada = lista.filter(function (t) {
@@ -90,9 +96,9 @@ function TecnicosPage() {
             const actualizada = lista.map(function (t) {
                 return t.id === datos.id ? datos : t;
             });
-            setLista(actualizada);
+            actualizarLista(actualizada);
         } else {
-            setLista([...lista, { ...datos, id: `t${Date.now()}` }]);
+            actualizarLista([...lista, { ...datos, id: `t${Date.now()}` }]);
         }
 
         cancelar();
@@ -103,7 +109,7 @@ function TecnicosPage() {
         const actualizada = lista.map(function (t) {
             return t.id === id ? { ...t, activo: !t.activo } : t;
         });
-        setLista(actualizada);
+        actualizarLista(actualizada);
     }
 
     return (

@@ -97,3 +97,15 @@ export interface Equipo {
     nombre: string;
     miembrosIds: string[]; // ids de los técnicos
 }
+
+// Notificación del buzón (se guarda en la base de datos compartida)
+export interface Notificacion {
+    id: string;
+    tipo: "informe_creado" | "informe_aprobado" | "informe_rechazado" | "sistema";
+    titulo: string;
+    mensaje: string;
+    fecha: string;  // "YYYY-MM-DD"
+    hora: string;   // "HH:MM"
+    leida: boolean;
+    destinatarioRol: "administrador" | "coordinador" | "tecnico" | "todos";
+}

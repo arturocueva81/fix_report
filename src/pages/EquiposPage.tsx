@@ -1,14 +1,14 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import type { Equipo } from "@/types";
-import { equipos, tecnicos } from "@/data/mockData";
+import { getEquipos, saveEquipos, getTecnicos } from "@/data/db";
 
 // Formulario vacío: se usa al crear y al cancelar
 const FORM_VACIO: Equipo = { id: "", nombre: "", miembrosIds: [] };
 
 // Devuelve el nombre de un técnico a partir de su id
 function nombreTecnico(id: string): string {
-    const encontrado = tecnicos.find(function (t) {
+    const encontrado = getTecnicos().find(function (t) {
         return t.id === id;
     });
     return encontrado === undefined ? "Técnico desconocido" : encontrado.nombre;
@@ -16,11 +16,18 @@ function nombreTecnico(id: string): string {
 
 // ===== Página: Equipos de trabajo (RF-04) =====
 function EquiposPage() {
-    // Copia local de los equipos de mockData
-    const [lista, setLista] = useState<Equipo[]>([...equipos]);
+    // Los equipos se leen de la base de datos compartida (localStorage)
+    const [lista, setLista] = useState<Equipo[]>(getEquipos);
+    const tecnicos = getTecnicos();
     const [form, setForm] = useState<Equipo>(FORM_VACIO);
     const [mostrarForm, setMostrarForm] = useState(false);
     const [editando, setEditando] = useState(false);
+
+    // Cambia la lista en pantalla y la guarda en la base de datos
+    function actualizarLista(nueva: Equipo[]) {
+        setLista(nueva);
+        saveEquipos(nueva);
+    }
 
     // Abre el formulario vacío para un equipo nuevo
     function abrirNuevo() {
@@ -62,9 +69,9 @@ function EquiposPage() {
             const actualizada = lista.map(function (e) {
                 return e.id === form.id ? form : e;
             });
-            setLista(actualizada);
+            actualizarLista(actualizada);
         } else {
-            setLista([...lista, { ...form, id: `e${Date.now()}` }]);
+            actualizarLista([...lista, { ...form, id: `e${Date.now()}` }]);
         }
 
         cancelar();
@@ -78,7 +85,7 @@ function EquiposPage() {
         const restante = lista.filter(function (e) {
             return e.id !== id;
         });
-        setLista(restante);
+        actualizarLista(restante);
     }
 
     return (

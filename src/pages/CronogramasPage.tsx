@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import type { HorarioAgenda } from "@/types";
-import { horariosAgenda, tecnicos } from "@/data/mockData";
+import { getHorarios, saveHorarios, getTecnicos } from "@/data/db";
 
 // Formulario vacío: se usa al crear y al cancelar
 const FORM_VACIO: HorarioAgenda = {
@@ -13,18 +13,24 @@ const FORM_VACIO: HorarioAgenda = {
     disponible: true,
 };
 
-// Solo los técnicos activos pueden recibir horarios nuevos
-const tecnicosActivos = tecnicos.filter(function (t) {
-    return t.activo === true;
-});
-
 // ===== Página: Cronogramas (RF-05) =====
 function CronogramasPage() {
-    // Copia local de la agenda de mockData
-    const [lista, setLista] = useState<HorarioAgenda[]>([...horariosAgenda]);
+    // La agenda se lee de la base de datos compartida (localStorage)
+    const [lista, setLista] = useState<HorarioAgenda[]>(getHorarios);
+    const tecnicos = getTecnicos();
+    // Solo los técnicos activos pueden recibir horarios nuevos
+    const tecnicosActivos = tecnicos.filter(function (t) {
+        return t.activo === true;
+    });
     const [form, setForm] = useState<HorarioAgenda>(FORM_VACIO);
     const [mostrarForm, setMostrarForm] = useState(false);
     const [editando, setEditando] = useState(false);
+
+    // Cambia la lista en pantalla y la guarda en la base de datos
+    function actualizarLista(nueva: HorarioAgenda[]) {
+        setLista(nueva);
+        saveHorarios(nueva);
+    }
 
     // Lista ordenada por fecha y hora ("YYYY-MM-DD" y "HH:MM" se ordenan como texto)
     const listaOrdenada = [...lista].sort(function (a, b) {
@@ -70,9 +76,9 @@ function CronogramasPage() {
             const actualizada = lista.map(function (h) {
                 return h.id === form.id ? form : h;
             });
-            setLista(actualizada);
+            actualizarLista(actualizada);
         } else {
-            setLista([...lista, { ...form, id: `h${Date.now()}` }]);
+            actualizarLista([...lista, { ...form, id: `h${Date.now()}` }]);
         }
 
         cancelar();
@@ -86,7 +92,7 @@ function CronogramasPage() {
         const restante = lista.filter(function (h) {
             return h.id !== id;
         });
-        setLista(restante);
+        actualizarLista(restante);
     }
 
     return (

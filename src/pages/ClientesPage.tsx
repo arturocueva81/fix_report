@@ -1,7 +1,7 @@
 import { useState, Fragment } from "react";
 import type { FormEvent } from "react";
 import type { Cliente } from "@/types";
-import { clientes, informes } from "@/data/mockData";
+import { getClientes, saveClientes, getInformes } from "@/data/db";
 import { MapaCliente } from "@/components/MapaCliente";
 
 // ===== Datos del formulario (sin totalServicios, que no se edita) =====
@@ -32,8 +32,16 @@ function textoEstado(estado: string): string {
 
 // ===== Página: Clientes / Locales (RF-02) =====
 function ClientesPage() {
-    // Copia local de los clientes de mockData (los cambios no salen de esta página)
-    const [lista, setLista] = useState<Cliente[]>([...clientes]);
+    // Los clientes se leen de la base de datos compartida (localStorage)
+    const [lista, setLista] = useState<Cliente[]>(getClientes);
+    // Informes de todos los técnicos (para el historial de cada cliente)
+    const informes = getInformes();
+
+    // Cambia la lista en pantalla y la guarda en la base de datos
+    function actualizarLista(nueva: Cliente[]) {
+        setLista(nueva);
+        saveClientes(nueva);
+    }
     const [form, setForm] = useState<FormCliente>(FORM_VACIO);
     const [mostrarForm, setMostrarForm] = useState(false);
     const [editando, setEditando] = useState(false); // true = editar, false = crear
@@ -108,10 +116,10 @@ function ClientesPage() {
                 }
                 return c;
             });
-            setLista(actualizada);
+            actualizarLista(actualizada);
         } else {
             const nuevo: Cliente = { ...form, id: `c${Date.now()}`, totalServicios: 0 };
-            setLista([...lista, nuevo]);
+            actualizarLista([...lista, nuevo]);
         }
 
         cancelar();
@@ -125,7 +133,7 @@ function ClientesPage() {
         const restante = lista.filter(function (c) {
             return c.id !== id;
         });
-        setLista(restante);
+        actualizarLista(restante);
     }
 
     return (

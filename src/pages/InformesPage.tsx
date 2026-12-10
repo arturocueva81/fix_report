@@ -3,7 +3,7 @@ import type { FormEvent } from "react";
 import type { Informe, ModalidadPago, EstadoInforme } from "@/types";
 import { jsPDF } from "jspdf";
 import { useAuth } from "@/context/AuthContext";
-import { clientes, informes, tecnicos } from "@/data/mockData";
+import { getClientes, getInformes, saveInformes, getTecnicos, addNotificacion, addAuditoria } from "@/data/db";
 import { MapaCliente } from "@/components/MapaCliente";
 
 // Fecha fija del prototipo (hoy)
@@ -39,7 +39,7 @@ function agregarImagen(doc: jsPDF, dataUrl: string | undefined, textoAlterno: st
 
 function descargarPdf(informe: Informe) {
     // Buscar los datos del cliente por id; si no, por nombre
-    const cliente = clientes.find(function (c) {
+    const cliente = getClientes().find(function (c) {
         return c.id === informe.clienteId || c.nombre === informe.clienteNombre;
     });
 
@@ -133,8 +133,16 @@ function leerComoDataUrl(archivo: File, alTerminar: (url: string) => void) {
 function InformesPage() {
     const { usuario, esAdmin } = useAuth();
 
-    // Lista de informes (copia de los datos de prueba)
-    const [lista, setLista] = useState<Informe[]>([...informes]);
+    // Lista de informes leída de la base de datos compartida (localStorage)
+    const [lista, setLista] = useState<Informe[]>(getInformes);
+    const clientes = getClientes();
+    const tecnicos = getTecnicos();
+
+    // Cambia la lista en pantalla y la guarda en la base de datos
+    function actualizarLista(nueva: Informe[]) {
+        setLista(nueva);
+        saveInformes(nueva);
+    }
 
     // Mostrar u ocultar el formulario de nuevo informe
     const [mostrarFormNuevo, setMostrarFormNuevo] = useState(false);
@@ -321,14 +329,21 @@ function InformesPage() {
             return c.id === clienteId;
         });
 
+        // El técnico del usuario se busca por nombre (el usuario "u002" es el técnico "t001")
+        const tecnico = tecnicos.find(function (t) {
+            return t.nombre === usuario.nombre;
+        });
+        // El número de ticket sale del total guardado en la base de datos
+        const totalGuardados = getInformes().length;
+
         const nuevo: Informe = {
             id: `i${Date.now()}`,
-            ticket: `TK-${String(lista.length + 1).padStart(3, "0")}`,
+            ticket: `TK-${String(totalGuardados + 1).padStart(3, "0")}`,
             titulo: titulo,
             descripcion: descripcion,
             clienteId: clienteId,
             clienteNombre: cliente ? cliente.nombre : "",
-            tecnicoId: usuario.id,
+            tecnicoId: tecnico === undefined ? usuario.id : tecnico.id,
             tecnicoNombre: usuario.nombre,
             estado: "pendiente",
             fechaCreacion: FECHA_HOY,
@@ -344,7 +359,13 @@ function InformesPage() {
             modalidadPago: modalidadPago,
         };
 
-        setLista([nuevo, ...lista]);
+        // Se guarda leyendo la lista más reciente (otro usuario pudo agregar informes)
+        actualizarLista([nuevo, ...getInformes()]);
+        // Avisos para administración y coordinación + registro de auditoría
+        const textoAviso = usuario.nombre + " registró el informe " + nuevo.ticket + ": " + nuevo.titulo;
+        addNotificacion("informe_creado", "Nuevo informe " + nuevo.ticket, textoAviso, "administrador");
+        addNotificacion("informe_creado", "Nuevo informe " + nuevo.ticket, textoAviso, "coordinador");
+        addAuditoria(usuario.id, usuario.nombre, "crear", "Creó el informe " + nuevo.ticket);
         // RF-10: respaldo simulado en la nube (no hay servidor real en el prototipo)
         window.alert(
             "Informe enviado correctamente.\n\n" +
@@ -400,7 +421,7 @@ function InformesPage() {
             }
             return i;
         });
-        setLista(nueva);
+        actualizarLista(nueva);
         cerrarDetalle();
     }
 

@@ -1,6 +1,6 @@
 import { ClipboardList, UserCheck, Store, CalendarClock, FileText } from "lucide-react";
 import type { ReactNode } from "react";
-import { informes, tecnicos, clientes, horariosAgenda } from "@/data/mockData";
+import { getInformes, getTecnicos, getClientes, getHorarios } from "@/data/db";
 
 // ===== Fecha de referencia del prototipo (hoy) =====
 const HOY = "2026-12-09";
@@ -20,96 +20,105 @@ interface DatoGrafico {
     color: string; // modificador BEM del color de la barra
 }
 
-// ===== Cálculo de indicadores a partir de mockData =====
+// ===== Cálculo de indicadores a partir de la base de datos compartida =====
+// Se calcula cada vez que se abre la página, así refleja los cambios de otros usuarios.
+function calcularDatos() {
+    const informes = getInformes();
+    const tecnicos = getTecnicos();
+    const clientes = getClientes();
+    const horariosAgenda = getHorarios();
 
-// Informes que esperan revisión del administrador
-const informesPendientes = informes.filter(function (i) {
-    return i.estado === "pendiente";
-}).length;
-
-// Técnicos que pueden recibir trabajo (activo = true)
-const tecnicosActivos = tecnicos.filter(function (t) {
-    return t.activo === true;
-}).length;
-
-// Cronogramas vigentes: horarios ocupados (disponible = false) desde hoy en adelante
-const cronogramasVigentes = horariosAgenda.filter(function (h) {
-    return h.disponible === false && h.fecha >= HOY;
-}).length;
-
-// Informes creados en el mes actual (las fechas son "YYYY-MM-DD")
-const informesDelMes = informes.filter(function (i) {
-    return i.fechaCreacion.startsWith(MES_ACTUAL);
-}).length;
-
-const indicadores: Indicador[] = [
-    {
-        titulo: "Informes pendientes",
-        valor: informesPendientes,
-        detalle: "Esperan aprobación",
-        icono: <ClipboardList size={22} />,
-    },
-    {
-        titulo: "Técnicos activos",
-        valor: tecnicosActivos,
-        detalle: "De " + tecnicos.length + " registrados",
-        icono: <UserCheck size={22} />,
-    },
-    {
-        titulo: "Clientes / locales",
-        valor: clientes.length,
-        detalle: "Registrados en el sistema",
-        icono: <Store size={22} />,
-    },
-    {
-        titulo: "Cronogramas vigentes",
-        valor: cronogramasVigentes,
-        detalle: "Horarios ocupados desde hoy",
-        icono: <CalendarClock size={22} />,
-    },
-    {
-        titulo: "Informes del mes",
-        valor: informesDelMes,
-        detalle: "Diciembre 2026",
-        icono: <FileText size={22} />,
-    },
-];
-
-// ===== Datos de los gráficos =====
-
-// Cuenta cuántos informes tienen un estado concreto
-function contarPorEstado(estado: string): number {
-    return informes.filter(function (i) {
-        return i.estado === estado;
+    // Informes que esperan revisión del administrador
+    const informesPendientes = informes.filter(function (i) {
+        return i.estado === "pendiente";
     }).length;
+
+    // Técnicos que pueden recibir trabajo (activo = true)
+    const tecnicosActivos = tecnicos.filter(function (t) {
+        return t.activo === true;
+    }).length;
+
+    // Cronogramas vigentes: horarios ocupados (disponible = false) desde hoy en adelante
+    const cronogramasVigentes = horariosAgenda.filter(function (h) {
+        return h.disponible === false && h.fecha >= HOY;
+    }).length;
+
+    // Informes creados en el mes actual (las fechas son "YYYY-MM-DD")
+    const informesDelMes = informes.filter(function (i) {
+        return i.fechaCreacion.startsWith(MES_ACTUAL);
+    }).length;
+
+    const indicadores: Indicador[] = [
+        {
+            titulo: "Informes pendientes",
+            valor: informesPendientes,
+            detalle: "Esperan aprobación",
+            icono: <ClipboardList size={22} />,
+        },
+        {
+            titulo: "Técnicos activos",
+            valor: tecnicosActivos,
+            detalle: "De " + tecnicos.length + " registrados",
+            icono: <UserCheck size={22} />,
+        },
+        {
+            titulo: "Clientes / locales",
+            valor: clientes.length,
+            detalle: "Registrados en el sistema",
+            icono: <Store size={22} />,
+        },
+        {
+            titulo: "Cronogramas vigentes",
+            valor: cronogramasVigentes,
+            detalle: "Horarios ocupados desde hoy",
+            icono: <CalendarClock size={22} />,
+        },
+        {
+            titulo: "Informes del mes",
+            valor: informesDelMes,
+            detalle: "Diciembre 2026",
+            icono: <FileText size={22} />,
+        },
+    ];
+
+    // ===== Datos de los gráficos =====
+
+    // Cuenta cuántos informes tienen un estado concreto
+    function contarPorEstado(estado: string): number {
+        return informes.filter(function (i) {
+            return i.estado === estado;
+        }).length;
+    }
+
+    const datosPorEstado: DatoGrafico[] = [
+        { etiqueta: "Aprobados", valor: contarPorEstado("aprobado"), color: "verde" },
+        { etiqueta: "Pendientes", valor: contarPorEstado("pendiente"), color: "azul" },
+        { etiqueta: "Rechazados", valor: contarPorEstado("rechazado"), color: "rojo" },
+    ];
+
+    // Un dato por cada técnico (incluido el inactivo, porque tiene historial)
+    const datosPorTecnico: DatoGrafico[] = tecnicos.map(function (t) {
+        const total = informes.filter(function (i) {
+            return i.tecnicoId === t.id;
+        }).length;
+        return { etiqueta: t.nombre, valor: total, color: "azul" };
+    });
+
+    // Cuenta cuántos informes se crearon en un mes ("YYYY-MM")
+    function contarPorMes(mes: string): number {
+        return informes.filter(function (i) {
+            return i.fechaCreacion.startsWith(mes);
+        }).length;
+    }
+
+    const datosPorMes: DatoGrafico[] = [
+        { etiqueta: "Octubre", valor: contarPorMes("2026-10"), color: "azul" },
+        { etiqueta: "Noviembre", valor: contarPorMes("2026-11"), color: "azul" },
+        { etiqueta: "Diciembre", valor: contarPorMes("2026-12"), color: "verde" },
+    ];
+
+    return { indicadores, datosPorEstado, datosPorTecnico, datosPorMes };
 }
-
-const datosPorEstado: DatoGrafico[] = [
-    { etiqueta: "Aprobados", valor: contarPorEstado("aprobado"), color: "verde" },
-    { etiqueta: "Pendientes", valor: contarPorEstado("pendiente"), color: "azul" },
-    { etiqueta: "Rechazados", valor: contarPorEstado("rechazado"), color: "rojo" },
-];
-
-// Un dato por cada técnico (incluido el inactivo, porque tiene historial)
-const datosPorTecnico: DatoGrafico[] = tecnicos.map(function (t) {
-    const total = informes.filter(function (i) {
-        return i.tecnicoId === t.id;
-    }).length;
-    return { etiqueta: t.nombre, valor: total, color: "azul" };
-});
-
-// Cuenta cuántos informes se crearon en un mes ("YYYY-MM")
-function contarPorMes(mes: string): number {
-    return informes.filter(function (i) {
-        return i.fechaCreacion.startsWith(mes);
-    }).length;
-}
-
-const datosPorMes: DatoGrafico[] = [
-    { etiqueta: "Octubre", valor: contarPorMes("2026-10"), color: "azul" },
-    { etiqueta: "Noviembre", valor: contarPorMes("2026-11"), color: "azul" },
-    { etiqueta: "Diciembre", valor: contarPorMes("2026-12"), color: "verde" },
-];
 
 // ===== Componente: tarjeta de un indicador =====
 function TarjetaIndicador({ indicador }: { indicador: Indicador }) {
@@ -157,6 +166,8 @@ function GraficoBarras({ titulo, datos }: { titulo: string; datos: DatoGrafico[]
 
 // ===== Página: Dashboard (RF-09) =====
 function DashboardPage() {
+    const { indicadores, datosPorEstado, datosPorTecnico, datosPorMes } = calcularDatos();
+
     return (
         <div className="dashboard">
             <h2 className="pagina-titulo">Dashboard</h2>
