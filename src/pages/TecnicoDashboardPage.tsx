@@ -1,3 +1,5 @@
+// ===== RF-07: el técnico consulta solo sus informes =====
+// ===== RF-NEW-2: dashboard del técnico con filtros y KPIs propios =====
 import { useState } from "react";
 import type { Informe } from "@/types";
 import { useAuth } from "@/context/AuthContext";

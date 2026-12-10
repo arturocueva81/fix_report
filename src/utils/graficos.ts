@@ -1,3 +1,4 @@
+// ===== RF-NEW-3: datos agrupados para los gráficos =====
 // Funciones que preparan los datos de los gráficos (Recharts)
 import type { Informe } from "@/types";
 import type { DatoGrafico } from "@/components/GraficoDinamico";

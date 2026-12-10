@@ -1,3 +1,4 @@
+// ===== RF-03: gestión de usuarios del sistema (técnicos) =====
 import { useState } from "react";
 import type { FormEvent } from "react";
 import type { Tecnico } from "@/types";

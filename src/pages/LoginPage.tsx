@@ -1,3 +1,4 @@
+// ===== RF-01: pantalla de inicio de sesión =====
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { useNavigate } from "react-router-dom";

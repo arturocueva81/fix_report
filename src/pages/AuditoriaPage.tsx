@@ -1,3 +1,4 @@
+// ===== RF-NEW-6: módulo de auditoría (filtros, paginación y CSV) =====
 import { useState } from "react";
 import type { RegistroAuditoria } from "@/types";
 import { getAuditoria } from "@/data/db";

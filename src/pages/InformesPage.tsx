@@ -1,3 +1,8 @@
+// ===== RF-06: creación de informe de mantenimiento (formulario técnico) =====
+// ===== RF-07: consulta de informes propios del técnico =====
+// ===== RF-08: revisión y gestión de informes por el administrador =====
+// ===== RF-10: respaldo simulado del informe en la nube =====
+// ===== RF-13: generación del informe en PDF =====
 import { useState, useRef, useEffect } from "react";
 import type { FormEvent } from "react";
 import type { Informe, ModalidadPago, EstadoInforme } from "@/types";
@@ -209,6 +214,7 @@ function InformesPage() {
     });
 
     // Guarda el nuevo informe
+    // ===== RF-06: guardar el nuevo informe en la base compartida (RF-NEW-7) =====
     function handleSubmit(e: FormEvent) {
         e.preventDefault();
         if (usuario === null) {
@@ -255,7 +261,7 @@ function InformesPage() {
 
         // Se guarda leyendo la lista más reciente (otro usuario pudo agregar informes)
         actualizarLista([nuevo, ...getInformes()]);
-        // Avisos para administración y coordinación + registro de auditoría
+        // RF-NEW-5 y RF-NEW-6: avisos para administración y coordinación + registro de auditoría
         const textoAviso = usuario.nombre + " registró el informe " + nuevo.ticket + ": " + nuevo.titulo;
         addNotificacion("informe_creado", "Nuevo informe " + nuevo.ticket, textoAviso, "administrador");
         addNotificacion("informe_creado", "Nuevo informe " + nuevo.ticket, textoAviso, "coordinador");
@@ -321,6 +327,7 @@ function InformesPage() {
             return i.id === informeId;
         });
         if (informe !== undefined) {
+            // RF-NEW-6: auditoría de la revisión / RF-NEW-5: aviso al técnico
             addAuditoriaSesion(nuevoEstado === "aprobado" ? "aprobar" : nuevoEstado === "rechazado" ? "rechazar" : "editar", "Cambió el informe " + informe.ticket + " a " + nuevoEstado);
             if (nuevoEstado === "aprobado") {
                 addNotificacion("informe_aprobado", "Informe " + informe.ticket + " aprobado", "El administrador aprobó tu informe " + informe.ticket + ": " + informe.titulo, "tecnico");

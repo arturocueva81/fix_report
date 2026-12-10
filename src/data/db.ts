@@ -1,3 +1,4 @@
+// ===== RF-NEW-7: base de datos compartida en localStorage entre roles =====
 // Base de datos simulada en localStorage.
 // Todos los roles (administrador, coordinador y técnico) leen y escriben
 // la MISMA clave, así lo que crea un usuario lo ve otro en el mismo navegador.

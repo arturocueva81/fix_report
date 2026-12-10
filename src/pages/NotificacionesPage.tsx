@@ -1,3 +1,4 @@
+// ===== RF-NEW-5: buzón de notificaciones =====
 import { useState } from "react";
 import { Bell, FileText, CheckCircle, XCircle, Trash2 } from "lucide-react";
 import type { Notificacion } from "@/types";

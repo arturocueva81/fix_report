@@ -1,3 +1,4 @@
+// ===== RF-NEW-3: gráfico con selector de tipo (barras, líneas, pastel, área) =====
 import { useState } from "react";
 import {
     ResponsiveContainer,

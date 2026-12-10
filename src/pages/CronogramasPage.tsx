@@ -1,3 +1,4 @@
+// ===== RF-05: programación de cronogramas =====
 import { useState } from "react";
 import type { FormEvent } from "react";
 import type { HorarioAgenda } from "@/types";

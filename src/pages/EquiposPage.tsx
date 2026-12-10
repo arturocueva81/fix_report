@@ -1,3 +1,4 @@
+// ===== RF-04: gestión de equipos de trabajo =====
 import { useState } from "react";
 import type { FormEvent } from "react";
 import type { Equipo } from "@/types";

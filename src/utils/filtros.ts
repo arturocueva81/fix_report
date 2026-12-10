@@ -1,3 +1,4 @@
+// ===== RF-NEW-2: filtros reutilizables (estado, fechas, técnico, técnicos activos) =====
 // Funciones de filtrado reutilizables (se usan en los dashboards, reportes y pruebas)
 import type { Informe, Tecnico, Usuario } from "@/types";
 

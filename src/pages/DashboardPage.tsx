@@ -1,3 +1,5 @@
+// ===== RF-09: dashboard con indicadores =====
+// ===== RF-NEW-3: gráficos dinámicos con Recharts reactivos a filtros =====
 import { useState } from "react";
 import { ClipboardList, UserCheck, Store, CalendarClock, FileText } from "lucide-react";
 import type { ReactNode } from "react";

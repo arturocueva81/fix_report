@@ -1,3 +1,5 @@
+// ===== RF-01: rutas protegidas según el rol del usuario =====
+// ===== RF-NEW-1: rutas permitidas para el coordinador =====
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import type { ReactNode } from "react";
 import { AuthProvider, useAuth } from "@/context/AuthContext";

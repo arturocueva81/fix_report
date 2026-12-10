@@ -1,3 +1,5 @@
+// ===== RF-01: autenticación de usuarios por rol (login, logout y sesión) =====
+// ===== RF-NEW-1: rol coordinador (esCoordinador) =====
 import { createContext, useContext, useState } from "react";
 import type { ReactNode } from "react";
 import type { Usuario } from "@/types";

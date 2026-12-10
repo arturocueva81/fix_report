@@ -1,3 +1,6 @@
+// ===== RF-08: consulta centralizada de informes por el administrador =====
+// ===== RF-13: descarga del informe en PDF =====
+// ===== RF-NEW-4: módulo de reportes con buscador y métricas =====
 import { useState } from "react";
 import type { Informe } from "@/types";
 import { getInformes, getTecnicos } from "@/data/db";

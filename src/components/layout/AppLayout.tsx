@@ -1,3 +1,4 @@
+// ===== RF-NEW-5: campana de notificaciones con contador de no leídas =====
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { Navigate, useNavigate } from "react-router-dom";

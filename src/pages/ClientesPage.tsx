@@ -1,3 +1,6 @@
+// ===== RF-02: gestión de locales y clientes =====
+// ===== RF-11: seguimiento de clientes y candidatos a promoción =====
+// ===== RF-12: ubicación de clientes en Google Maps =====
 import { useState, Fragment } from "react";
 import type { FormEvent } from "react";
 import type { Cliente } from "@/types";
