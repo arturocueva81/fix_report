@@ -1828,3 +1828,22 @@ body {
     flex-wrap: wrap;
   }
 }
+
+/* ===== Módulo de reportes ===== */
+.reportes-buscador {
+  width: 100%;
+  max-width: 640px;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid #D1E3F0;
+  border-radius: 0.5rem;
+  background-color: #FFFFFF;
+  font-size: 0.9375rem;
+  color: #1A2332;
+}
+
+/* Valor de texto en una tarjeta (nombre en lugar de número) */
+.tarjeta-indicador__texto {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #1A2332;
+}

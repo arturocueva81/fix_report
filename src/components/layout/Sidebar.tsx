@@ -14,6 +14,7 @@ import {
     Wrench,
     UsersRound,
     CalendarClock,
+    BarChart3,
 } from "lucide-react";
 
 interface MenuItem {
@@ -35,6 +36,7 @@ const menuItems: MenuItem[] = [
     { ruta: "/tecnicos", etiqueta: "Técnicos", icono: <UserCog size={20} />, roles: ["administrador", "coordinador"] },
     { ruta: "/equipos", etiqueta: "Equipos", icono: <UsersRound size={20} />, roles: ["administrador"] },
     { ruta: "/cronogramas", etiqueta: "Cronogramas", icono: <CalendarClock size={20} />, roles: ["administrador"] },
+    { ruta: "/reportes", etiqueta: "Reportes", icono: <BarChart3 size={20} />, roles: ["administrador"] },
 ];
 
 function Sidebar() {
