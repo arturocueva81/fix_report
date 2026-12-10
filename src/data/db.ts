@@ -21,6 +21,8 @@ import {
 
 // Clave única donde se guarda toda la información
 const CLAVE_DB = "fixreport_db";
+// Nombre del evento que se lanza cada vez que se guarda la base de datos
+const EVENTO_CAMBIO = "fixreport_db_cambio";
 
 // Forma completa de la base de datos
 interface DB {
@@ -33,6 +35,17 @@ interface DB {
     notificaciones: Notificacion[];
 }
 
+// Notificaciones de ejemplo para que el buzón no empiece vacío
+const NOTIFICACIONES_SEMILLA: Notificacion[] = [
+    { id: "n001", tipo: "sistema", titulo: "Bienvenido a FIX-REPORT", mensaje: "El buzón de notificaciones ya está disponible para todos los roles.", fecha: "2026-12-01", hora: "08:00", leida: false, destinatarioRol: "todos" },
+    { id: "n002", tipo: "informe_creado", titulo: "Nuevo informe TK-050", mensaje: "Se registró un nuevo informe pendiente de revisión.", fecha: "2026-12-09", hora: "10:15", leida: false, destinatarioRol: "administrador" },
+    { id: "n003", tipo: "informe_creado", titulo: "Nuevo informe TK-049", mensaje: "Se registró un nuevo informe pendiente de revisión.", fecha: "2026-12-08", hora: "16:40", leida: true, destinatarioRol: "administrador" },
+    { id: "n004", tipo: "informe_creado", titulo: "Nuevo informe TK-050", mensaje: "Revisa la agenda: hay un nuevo informe registrado.", fecha: "2026-12-09", hora: "10:15", leida: false, destinatarioRol: "coordinador" },
+    { id: "n005", tipo: "informe_aprobado", titulo: "Informe TK-046 aprobado", mensaje: "El administrador aprobó tu informe TK-046.", fecha: "2026-12-07", hora: "11:20", leida: false, destinatarioRol: "tecnico" },
+    { id: "n006", tipo: "informe_rechazado", titulo: "Informe TK-045 rechazado", mensaje: "El administrador rechazó tu informe TK-045. Revisa las observaciones.", fecha: "2026-12-06", hora: "09:05", leida: true, destinatarioRol: "tecnico" },
+    { id: "n007", tipo: "sistema", titulo: "Mantenimiento programado", mensaje: "El sistema tendrá una actualización el 15 de diciembre.", fecha: "2026-12-05", hora: "18:00", leida: false, destinatarioRol: "todos" },
+];
+
 // Crea la base de datos inicial copiando los datos de prueba de mockData
 function crearDBInicial(): DB {
     return {
@@ -42,7 +55,7 @@ function crearDBInicial(): DB {
         equipos: [...equipos],
         horarios: [...horariosAgenda],
         auditoria: [...registrosAuditoria],
-        notificaciones: [],
+        notificaciones: [...NOTIFICACIONES_SEMILLA],
     };
 }
 
@@ -50,6 +63,8 @@ function crearDBInicial(): DB {
 function saveDB(db: DB) {
     try {
         localStorage.setItem(CLAVE_DB, JSON.stringify(db));
+        // Aviso interno para que otras partes de la pantalla (ej. la campana) se actualicen
+        window.dispatchEvent(new Event(EVENTO_CAMBIO));
     } catch (error) {
         // Ocurre si el navegador se queda sin espacio (por ejemplo, con muchas fotos)
         console.error("No se pudo guardar la base de datos", error);
@@ -200,6 +215,7 @@ function addAuditoria(
 export type { DB };
 export {
     CLAVE_DB,
+    EVENTO_CAMBIO,
     initDB,
     getDB,
     saveDB,

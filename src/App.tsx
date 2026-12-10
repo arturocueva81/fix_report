@@ -11,6 +11,7 @@ import { EquiposPage } from "@/pages/EquiposPage";
 import { CronogramasPage } from "@/pages/CronogramasPage";
 import { TecnicoDashboardPage } from "@/pages/TecnicoDashboardPage";
 import { ReportesPage } from "@/pages/ReportesPage";
+import { NotificacionesPage } from "@/pages/NotificacionesPage";
 
 interface RutaProps {
     children: ReactNode;
@@ -170,6 +171,18 @@ function App() {
                                     <ReportesPage />
                                 </AppLayout>
                             </AdminRoute>
+                        }
+                    />
+
+                    {/* Todos los roles: buzón de notificaciones */}
+                    <Route
+                        path="/notificaciones"
+                        element={
+                            <ProtectedRoute>
+                                <AppLayout>
+                                    <NotificacionesPage />
+                                </AppLayout>
+                            </ProtectedRoute>
                         }
                     />
 

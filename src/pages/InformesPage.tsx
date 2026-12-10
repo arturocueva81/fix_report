@@ -315,6 +315,17 @@ function InformesPage() {
             return i;
         });
         actualizarLista(nueva);
+        // Aviso automático para el técnico
+        const informe = lista.find(function (i) {
+            return i.id === informeId;
+        });
+        if (informe !== undefined) {
+            if (nuevoEstado === "aprobado") {
+                addNotificacion("informe_aprobado", "Informe " + informe.ticket + " aprobado", "El administrador aprobó tu informe " + informe.ticket + ": " + informe.titulo, "tecnico");
+            } else if (nuevoEstado === "rechazado") {
+                addNotificacion("informe_rechazado", "Informe " + informe.ticket + " rechazado", "El administrador rechazó tu informe " + informe.ticket + ": " + informe.titulo, "tecnico");
+            }
+        }
         cerrarDetalle();
     }
 
