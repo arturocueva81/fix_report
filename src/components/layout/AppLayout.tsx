@@ -19,6 +19,18 @@ function contarNoLeidas(rol: string): number {
     }).length;
 }
 
+// ===== RF-01 / RF-NEW-2: encabezado con usuario y rol =====
+// Devuelve el texto del rol con mayúscula y tilde
+function textoRol(rol: string): string {
+    if (rol === "administrador") {
+        return "Administrador";
+    }
+    if (rol === "coordinador") {
+        return "Coordinador";
+    }
+    return "Técnico";
+}
+
 function AppLayout({ children }: AppLayoutProps) {
     const { usuario } = useAuth();
     const navigate = useNavigate();
@@ -61,7 +73,13 @@ function AppLayout({ children }: AppLayoutProps) {
                             <Bell size={20} />
                             {noLeidas > 0 ? <span className="topbar__badge">{noLeidas}</span> : null}
                         </button>
-                        <span className="topbar__usuario">{usuario.nombre}</span>
+                        {/* RF-01 / RF-NEW-2: nombre del usuario conectado y su rol */}
+                        <div className="topbar__perfil">
+                            <span className="topbar__usuario" title={usuario.nombre}>{usuario.nombre}</span>
+                            <span className={"rol-badge rol-badge--" + usuario.rol}>
+                                {textoRol(usuario.rol)}
+                            </span>
+                        </div>
                     </div>
                 </header>
                 <main className="app-layout__contenido">
