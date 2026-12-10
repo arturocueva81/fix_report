@@ -17,9 +17,18 @@ function AppLayout({ children }: AppLayoutProps) {
     return (
         <div className="app-layout">
             <Sidebar />
-            <main className="app-layout__contenido">
-                {children}
-            </main>
+            <div className="app-layout__principal">
+                {/* Barra superior: muestra quién está conectado */}
+                <header className="topbar">
+                    <span className="topbar__titulo">FIX-REPORT</span>
+                    <div className="topbar__acciones">
+                        <span className="topbar__usuario">{usuario.nombre}</span>
+                    </div>
+                </header>
+                <main className="app-layout__contenido">
+                    {children}
+                </main>
+            </div>
         </div>
     );
 }

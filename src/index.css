@@ -156,11 +156,50 @@ body {
   min-height: 100vh;
 }
 
+/* Columna derecha: topbar arriba y contenido abajo */
+.app-layout__principal {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
 .app-layout__contenido {
   flex: 1;
   padding: 1.5rem;
   overflow-y: auto;
   background-color: #F0F4F8;
+}
+
+/* ===== Topbar ===== */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1.5rem;
+  background-color: #FFFFFF;
+  border-bottom: 1px solid #D1E3F0;
+  min-height: 56px;
+}
+
+.topbar__titulo {
+  font-weight: 700;
+  color: #0D3B6E;
+  letter-spacing: 0.05em;
+  visibility: hidden; /* en escritorio el logo ya está en el sidebar */
+}
+
+.topbar__acciones {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.topbar__usuario {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #1A2332;
 }
 
 /* ===== Sidebar ===== */
@@ -644,14 +683,16 @@ body {
 /* Fila de tarjetas: se adapta al ancho disponible */
 .dashboard__tarjetas {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(200px, 260px));
+  justify-content: start;
   gap: 1rem;
 }
 
 /* Contenedor de los tres gráficos */
 .dashboard__graficos {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(300px, 480px));
+  justify-content: start;
   gap: 1rem;
 }
 
@@ -1027,7 +1068,8 @@ body {
 /* Tarjetas en rejilla: se acomodan según el ancho */
 .equipos-lista {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(280px, 360px));
+  justify-content: start;
   gap: 1rem;
 }
 
@@ -1492,4 +1534,197 @@ body {
 
 .btn--pdf:hover {
   background-color: #0A2F58;
+}
+
+/* =========================================================
+   RESPONSIVO GENERAL
+   ========================================================= */
+
+/* ----- Móvil (≤ 768px): sidebar convertido en barra inferior de iconos ----- */
+@media (max-width: 768px) {
+  html,
+  body {
+    overflow-x: hidden;
+  }
+
+  .app-layout {
+    flex-direction: column;
+  }
+
+  .app-layout__principal {
+    width: 100%;
+  }
+
+  /* Contenido al 100% y con espacio abajo para la barra de iconos */
+  .app-layout__contenido {
+    width: 100%;
+    padding: 1rem 0.75rem 5rem 0.75rem;
+    overflow-x: hidden;
+  }
+
+  /* Topbar: se muestra el título porque el sidebar ya no lo tiene */
+  .topbar {
+    padding: 0.5rem 0.75rem;
+    min-height: 48px;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+
+  .topbar__titulo {
+    visibility: visible;
+    font-size: 0.9375rem;
+  }
+
+  .topbar__usuario {
+    font-size: 0.75rem;
+    max-width: 140px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Sidebar: barra fija en la parte inferior, solo iconos */
+  .sidebar,
+  .sidebar--colapsado {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    min-height: 0;
+    height: 60px;
+    flex-direction: row;
+    align-items: center;
+    z-index: 40;
+    transition: none;
+  }
+
+  .sidebar__header {
+    display: none;
+  }
+
+  .sidebar__logo,
+  .sidebar__titulo,
+  .sidebar__toggle {
+    display: none;
+  }
+
+  .sidebar__nav {
+    flex: 1;
+    flex-direction: row;
+    justify-content: space-around;
+    padding: 0;
+    gap: 0;
+    overflow-x: auto;
+  }
+
+  .sidebar__link,
+  .sidebar__link--activo {
+    margin: 0;
+    padding: 0.5rem;
+    justify-content: center;
+  }
+
+  .sidebar__link-icono {
+    display: flex;
+  }
+
+  .sidebar__link-texto {
+    display: none;
+  }
+
+  .sidebar__footer {
+    padding: 0 0.5rem;
+    border-top: none;
+    border-left: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .sidebar__usuario,
+  .sidebar__usuario-nombre,
+  .sidebar__usuario-rol {
+    display: none;
+  }
+
+  .sidebar__logout {
+    width: auto;
+    padding: 0.5rem;
+  }
+
+  .sidebar__logout span {
+    display: none;
+  }
+
+  /* Tarjetas KPI una debajo de otra */
+  .dashboard__tarjetas,
+  .dashboard__graficos {
+    grid-template-columns: 1fr;
+  }
+
+  /* Tablas desplazables horizontalmente */
+  .tabla-contenedor {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  /* Modal: casi todo el ancho y menos relleno */
+  .modal-caja {
+    width: 95vw;
+    max-width: 95vw;
+    padding: 1rem;
+    max-height: 90vh;
+  }
+
+  /* Gráficos ocupan todo el ancho */
+  .grafico-barras,
+  .grafico-card,
+  .recharts-responsive-container {
+    width: 100% !important;
+  }
+}
+
+/* ----- Escritorio (≥ 1200px): letras y espacios más generosos ----- */
+@media (min-width: 1200px) {
+  body {
+    font-size: 16px;
+  }
+
+  h2,
+  .pagina-titulo {
+    font-size: 1.5rem;
+  }
+
+  h3 {
+    font-size: 1.25rem;
+  }
+
+  .sidebar {
+    min-width: 240px;
+  }
+
+  .sidebar--colapsado {
+    min-width: 64px;
+  }
+
+  .sidebar__link-texto,
+  .sidebar__logout {
+    font-size: 0.9375rem;
+  }
+
+  .app-layout__contenido {
+    padding: 2rem;
+  }
+
+  .topbar {
+    padding: 0.75rem 2rem;
+  }
+
+  .tarjeta-indicador {
+    padding: 1.5rem;
+  }
+
+  .dashboard__tarjetas {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 280px));
+    justify-content: start;
+  }
 }
