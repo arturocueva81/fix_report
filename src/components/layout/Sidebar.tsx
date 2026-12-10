@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
+import type { Rol } from "@/types";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import {
@@ -19,51 +20,25 @@ interface MenuItem {
     ruta: string;
     etiqueta: string;
     icono: ReactNode;
-    soloAdmin: boolean;
+    roles: Rol[]; // roles que pueden ver este ítem
 }
 
+// Menú completo: cada ítem indica qué roles lo ven
 const menuItems: MenuItem[] = [
-    {
-        ruta: "/dashboard",
-        etiqueta: "Dashboard",
-        icono: <LayoutDashboard size={20} />,
-        soloAdmin: false,
-    },
-    {
-        ruta: "/informes",
-        etiqueta: "Informes",
-        icono: <FileText size={20} />,
-        soloAdmin: false,
-    },
-    {
-        ruta: "/clientes",
-        etiqueta: "Clientes",
-        icono: <Users size={20} />,
-        soloAdmin: true,
-    },
-    {
-        ruta: "/tecnicos",
-        etiqueta: "Técnicos",
-        icono: <UserCog size={20} />,
-        soloAdmin: true,
-    },
-    {
-        ruta: "/equipos",
-        etiqueta: "Equipos",
-        icono: <UsersRound size={20} />,
-        soloAdmin: true,
-    },
-    {
-        ruta: "/cronogramas",
-        etiqueta: "Cronogramas",
-        icono: <CalendarClock size={20} />,
-        soloAdmin: true,
-    },
+    { ruta: "/dashboard", etiqueta: "Dashboard", icono: <LayoutDashboard size={20} />, roles: ["administrador", "coordinador"] },
+    { ruta: "/informes", etiqueta: "Informes", icono: <FileText size={20} />, roles: ["administrador"] },
+    { ruta: "/informes", etiqueta: "Mis Informes", icono: <FileText size={20} />, roles: ["tecnico"] },
+    { ruta: "/clientes", etiqueta: "Clientes", icono: <Users size={20} />, roles: ["administrador"] },
+    { ruta: "/cronogramas", etiqueta: "Cronogramas", icono: <CalendarClock size={20} />, roles: ["coordinador"] },
+    { ruta: "/equipos", etiqueta: "Equipos", icono: <UsersRound size={20} />, roles: ["coordinador"] },
+    { ruta: "/tecnicos", etiqueta: "Técnicos", icono: <UserCog size={20} />, roles: ["administrador", "coordinador"] },
+    { ruta: "/equipos", etiqueta: "Equipos", icono: <UsersRound size={20} />, roles: ["administrador"] },
+    { ruta: "/cronogramas", etiqueta: "Cronogramas", icono: <CalendarClock size={20} />, roles: ["administrador"] },
 ];
 
 function Sidebar() {
     const [colapsado, setColapsado] = useState(false);
-    const { usuario, logout, esAdmin } = useAuth();
+    const { usuario, logout } = useAuth();
     const location = useLocation();
 
     function toggleSidebar() {
@@ -91,13 +66,14 @@ function Sidebar() {
 
             <nav className="sidebar__nav">
                 {menuItems.map(function (item) {
-                    if (item.soloAdmin === true && esAdmin() !== true) {
+                    // Solo se muestran los ítems del rol del usuario
+                    if (usuario === null || item.roles.includes(usuario.rol) !== true) {
                         return null;
                     }
                     const estaActivo = location.pathname === item.ruta;
                     return (
                         <Link
-                            key={item.ruta}
+                            key={item.ruta + item.etiqueta}
                             to={item.ruta}
                             className={estaActivo ? "sidebar__link sidebar__link--activo" : "sidebar__link"}
                         >

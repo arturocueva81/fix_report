@@ -1,6 +1,7 @@
 import { ClipboardList, UserCheck, Store, CalendarClock, FileText } from "lucide-react";
 import type { ReactNode } from "react";
 import { getInformes, getTecnicos, getClientes, getHorarios } from "@/data/db";
+import { useAuth } from "@/context/AuthContext";
 
 // ===== Fecha de referencia del prototipo (hoy) =====
 const HOY = "2026-12-09";
@@ -167,6 +168,11 @@ function GraficoBarras({ titulo, datos }: { titulo: string; datos: DatoGrafico[]
 // ===== Página: Dashboard (RF-09) =====
 function DashboardPage() {
     const { indicadores, datosPorEstado, datosPorTecnico, datosPorMes } = calcularDatos();
+    // El coordinador ve un dashboard limitado: sin datos de clientes
+    const { esCoordinador } = useAuth();
+    const indicadoresVisibles = indicadores.filter(function (ind) {
+        return esCoordinador() ? ind.titulo !== "Clientes / locales" : true;
+    });
 
     return (
         <div className="dashboard">
@@ -175,7 +181,7 @@ function DashboardPage() {
 
             {/* Fila de tarjetas con los indicadores */}
             <div className="dashboard__tarjetas">
-                {indicadores.map(function (ind) {
+                {indicadoresVisibles.map(function (ind) {
                     return <TarjetaIndicador key={ind.titulo} indicador={ind} />;
                 })}
             </div>

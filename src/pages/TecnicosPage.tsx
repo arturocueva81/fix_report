@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import type { Tecnico } from "@/types";
 import { getTecnicos, saveTecnicos } from "@/data/db";
+import { useAuth } from "@/context/AuthContext";
 
 // ===== Datos del formulario =====
 interface FormTecnico {
@@ -31,6 +32,9 @@ const FORM_VACIO: FormTecnico = {
 function TecnicosPage() {
     // Los técnicos se leen de la base de datos compartida (localStorage)
     const [lista, setLista] = useState<Tecnico[]>(getTecnicos);
+    // El coordinador solo puede consultar: no ve los botones de cambios
+    const { esAdmin } = useAuth();
+    const puedeEditar = esAdmin();
     const [filtroEstado, setFiltroEstado] = useState<FiltroEstado>("todos");
     const [form, setForm] = useState<FormTecnico>(FORM_VACIO);
     const [mostrarForm, setMostrarForm] = useState(false);
@@ -130,9 +134,13 @@ function TecnicosPage() {
                         <option value="inactivo">Solo inactivos</option>
                     </select>
                 </div>
-                <button className="btn btn--primario" onClick={abrirNuevo}>
-                    ＋ Nuevo técnico
-                </button>
+                {puedeEditar ? (
+                    <button className="btn btn--primario" onClick={abrirNuevo}>
+                        ＋ Nuevo técnico
+                    </button>
+                ) : (
+                    <span className="aviso-lectura">Modo solo lectura</span>
+                )}
             </div>
 
             {/* Formulario inline (reutiliza los estilos de .cliente-form) */}
@@ -226,7 +234,7 @@ function TecnicosPage() {
                             <th>Email</th>
                             <th>Teléfono</th>
                             <th>Estado</th>
-                            <th>Acciones</th>
+                            {puedeEditar ? <th>Acciones</th> : null}
                         </tr>
                     </thead>
                     <tbody>
@@ -242,6 +250,7 @@ function TecnicosPage() {
                                             {t.activo ? "Activo" : "Inactivo"}
                                         </span>
                                     </td>
+                                    {puedeEditar ? (
                                     <td>
                                         <div className="tabla-acciones">
                                             <button
@@ -258,6 +267,7 @@ function TecnicosPage() {
                                             </button>
                                         </div>
                                     </td>
+                                    ) : null}
                                 </tr>
                             );
                         })}

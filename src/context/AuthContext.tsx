@@ -12,6 +12,7 @@ interface AuthContextType {
     login: (email: string, contrasena: string) => boolean;
     logout: () => void;
     esAdmin: () => boolean;
+    esCoordinador: () => boolean;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -62,8 +63,13 @@ function AuthProvider({ children }: { children: ReactNode }) {
         return usuario !== null && usuario.rol === "administrador";
     }
 
+    // Devuelve true solo si hay sesión y el rol es coordinador
+    function esCoordinador(): boolean {
+        return usuario !== null && usuario.rol === "coordinador";
+    }
+
     return (
-        <AuthContext.Provider value={{ usuario, login, logout, esAdmin }}>
+        <AuthContext.Provider value={{ usuario, login, logout, esAdmin, esCoordinador }}>
             {children}
         </AuthContext.Provider>
     );

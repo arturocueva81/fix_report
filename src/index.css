@@ -1728,3 +1728,14 @@ body {
     justify-content: start;
   }
 }
+
+/* ===== Rol coordinador: aviso de página de solo lectura ===== */
+.aviso-lectura {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #0D3B6E;
+  background-color: #E8F4FF;
+  border: 1px solid #D1E3F0;
+  border-radius: 999px;
+  padding: 0.25rem 0.75rem;
+}

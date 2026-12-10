@@ -38,19 +38,32 @@ function AdminRoute({ children }: RutaProps) {
     return children;
 }
 
+// ===== CoordinadorRoute: deja pasar al administrador y al coordinador =====
+// Sin sesión -> /login. Técnico -> /informes.
+function CoordinadorRoute({ children }: RutaProps) {
+    const { usuario, esAdmin, esCoordinador } = useAuth();
+
+    if (usuario === null) {
+        return <Navigate to="/login" replace />;
+    }
+    if (esAdmin() !== true && esCoordinador() !== true) {
+        return <Navigate to="/informes" replace />;
+    }
+    return children;
+}
+
 // ===== LoginRoute: si ya hay sesión, redirige según el rol =====
-// Administrador -> /dashboard. Técnico -> /informes.
+// Administrador y coordinador -> /dashboard. Técnico -> /informes.
 function LoginRoute() {
-    const { usuario, esAdmin } = useAuth();
+    const { usuario, esAdmin, esCoordinador } = useAuth();
 
     if (usuario === null) {
         return <LoginPage />;
     }
-    return esAdmin() ? (
-        <Navigate to="/dashboard" replace />
-    ) : (
-        <Navigate to="/informes" replace />
-    );
+    if (esAdmin() || esCoordinador()) {
+        return <Navigate to="/dashboard" replace />;
+    }
+    return <Navigate to="/informes" replace />;
 }
 
 // ===== App: definición de todas las rutas =====
@@ -62,15 +75,15 @@ function App() {
                     {/* Pública: inicio de sesión */}
                     <Route path="/login" element={<LoginRoute />} />
 
-                    {/* Solo administrador */}
+                    {/* Administrador y coordinador (el coordinador ve un resumen limitado) */}
                     <Route
                         path="/dashboard"
                         element={
-                            <AdminRoute>
+                            <CoordinadorRoute>
                                 <AppLayout>
                                     <DashboardPage />
                                 </AppLayout>
-                            </AdminRoute>
+                            </CoordinadorRoute>
                         }
                     />
 
@@ -98,39 +111,39 @@ function App() {
                         }
                     />
 
-                    {/* Solo administrador */}
+                    {/* Administrador y coordinador (el coordinador solo puede consultar) */}
                     <Route
                         path="/tecnicos"
                         element={
-                            <AdminRoute>
+                            <CoordinadorRoute>
                                 <AppLayout>
                                     <TecnicosPage />
                                 </AppLayout>
-                            </AdminRoute>
+                            </CoordinadorRoute>
                         }
                     />
 
-                    {/* Solo administrador */}
+                    {/* Administrador y coordinador */}
                     <Route
                         path="/equipos"
                         element={
-                            <AdminRoute>
+                            <CoordinadorRoute>
                                 <AppLayout>
                                     <EquiposPage />
                                 </AppLayout>
-                            </AdminRoute>
+                            </CoordinadorRoute>
                         }
                     />
 
-                    {/* Solo administrador */}
+                    {/* Administrador y coordinador */}
                     <Route
                         path="/cronogramas"
                         element={
-                            <AdminRoute>
+                            <CoordinadorRoute>
                                 <AppLayout>
                                     <CronogramasPage />
                                 </AppLayout>
-                            </AdminRoute>
+                            </CoordinadorRoute>
                         }
                     />
 

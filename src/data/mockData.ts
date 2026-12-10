@@ -28,6 +28,13 @@ export const usuarios: Usuario[] = [
         contrasena: "tecnico123",
         rol: "tecnico",
     },
+    {
+        id: "u003",
+        nombre: "Laura Vega",
+        email: "laura@fixreport.com",
+        contrasena: "coord123",
+        rol: "coordinador",
+    },
 ];
 
 // ----- Clientes (empresas de Quito y alrededores) -----

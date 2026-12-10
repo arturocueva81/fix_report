@@ -21,12 +21,8 @@ function LoginPage() {
         const exitoso = login(email, password);
 
         if (exitoso) {
-            // Redirigir según el rol: admin al dashboard, técnico a sus informes
-            if (email === "admin@fixreport.com") {
-                navigate("/dashboard");
-            } else {
-                navigate("/informes");
-            }
+            // LoginRoute (en App.tsx) decide a qué página ir según el rol
+            navigate("/login");
         } else {
             // Mensaje genérico: no revelamos si falló el email o la contraseña
             setError("Correo o contraseña incorrectos. Verifica tus datos.");
@@ -105,8 +101,10 @@ function LoginPage() {
                         <p className="login-card__ayuda-titulo">Cuentas de prueba:</p>
                         <p>Administrador: admin@fixreport.com</p>
                         <p>Técnico: juan@fixreport.com</p>
+                        <p>Coordinador: laura@fixreport.com</p>
                         <p>Contraseña admin: admin123</p>
                         <p>Contraseña técnico: tecnico123</p>
+                        <p>Contraseña coordinador: coord123</p>
                     </div>
 
                 </div>

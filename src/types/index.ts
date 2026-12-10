@@ -1,6 +1,6 @@
 // Tipos de datos para FIX-REPORT
 
-export type Rol = "administrador" | "tecnico";
+export type Rol = "administrador" | "coordinador" | "tecnico";
 
 // Estados actualizados: aprobado, pendiente, rechazado
 export type EstadoInforme = "aprobado" | "pendiente" | "rechazado";
