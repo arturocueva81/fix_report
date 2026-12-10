@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import type { Equipo } from "@/types";
 import { addAuditoriaSesion, getEquipos, saveEquipos, getTecnicos } from "@/data/db";
+import { soloTecnicosActivos } from "@/utils/filtros";
 
 // Formulario vacío: se usa al crear y al cancelar
 const FORM_VACIO: Equipo = { id: "", nombre: "", miembrosIds: [] };
@@ -18,7 +19,8 @@ function nombreTecnico(id: string): string {
 function EquiposPage() {
     // Los equipos se leen de la base de datos compartida (localStorage)
     const [lista, setLista] = useState<Equipo[]>(getEquipos);
-    const tecnicos = getTecnicos();
+    // Solo los técnicos activos aparecen como miembros disponibles
+    const tecnicosActivos = soloTecnicosActivos(getTecnicos());
     const [form, setForm] = useState<Equipo>(FORM_VACIO);
     const [mostrarForm, setMostrarForm] = useState(false);
     const [editando, setEditando] = useState(false);
@@ -121,10 +123,10 @@ function EquiposPage() {
                         />
                     </div>
 
-                    {/* Un checkbox por cada técnico */}
+                    {/* Un checkbox por cada técnico activo */}
                     <p className="equipo-form__subtitulo">Miembros</p>
                     <div className="equipo-form__checkboxes">
-                        {tecnicos.map(function (t) {
+                        {tecnicosActivos.map(function (t) {
                             return (
                                 <label key={t.id} className="equipo-form__opcion">
                                     <input
@@ -133,9 +135,6 @@ function EquiposPage() {
                                         onChange={function (e) { alternarMiembro(t.id, e.target.checked); }}
                                     />
                                     {t.nombre} — {t.especialidad}
-                                    {t.activo ? null : (
-                                        <span className="estado-chip estado-chip--inactivo">Inactivo</span>
-                                    )}
                                 </label>
                             );
                         })}

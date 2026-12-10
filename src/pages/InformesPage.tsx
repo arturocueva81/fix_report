@@ -5,6 +5,7 @@ import { descargarPdf } from "@/utils/pdf";
 import { useAuth } from "@/context/AuthContext";
 import { getClientes, getInformes, saveInformes, getTecnicos, addNotificacion, addAuditoria, addAuditoriaSesion } from "@/data/db";
 import { MapaCliente } from "@/components/MapaCliente";
+import { soloTecnicosActivos } from "@/utils/filtros";
 
 // Fecha fija del prototipo (hoy)
 const FECHA_HOY = "2026-12-09";
@@ -371,7 +372,8 @@ function InformesPage() {
                             onChange={function (e) { setFiltroTecnicoAdmin(e.target.value); }}
                         >
                             <option value="">Todos los técnicos</option>
-                            {tecnicos.map(function (t) {
+                            {/* Solo se listan los técnicos activos */}
+                            {soloTecnicosActivos(tecnicos).map(function (t) {
                                 return <option key={t.id} value={t.id}>{t.nombre}</option>;
                             })}
                         </select>

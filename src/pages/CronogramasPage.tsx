@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import type { HorarioAgenda } from "@/types";
 import { addAuditoriaSesion, getHorarios, saveHorarios, getTecnicos } from "@/data/db";
+import { soloTecnicosActivos } from "@/utils/filtros";
 
 // Formulario vacío: se usa al crear y al cancelar
 const FORM_VACIO: HorarioAgenda = {
@@ -19,9 +20,7 @@ function CronogramasPage() {
     const [lista, setLista] = useState<HorarioAgenda[]>(getHorarios);
     const tecnicos = getTecnicos();
     // Solo los técnicos activos pueden recibir horarios nuevos
-    const tecnicosActivos = tecnicos.filter(function (t) {
-        return t.activo === true;
-    });
+    const tecnicosActivos = soloTecnicosActivos(tecnicos);
     const [form, setForm] = useState<HorarioAgenda>(FORM_VACIO);
     const [mostrarForm, setMostrarForm] = useState(false);
     const [editando, setEditando] = useState(false);
