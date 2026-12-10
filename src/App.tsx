@@ -9,6 +9,7 @@ import { ClientesPage } from "@/pages/ClientesPage";
 import { TecnicosPage } from "@/pages/TecnicosPage";
 import { EquiposPage } from "@/pages/EquiposPage";
 import { CronogramasPage } from "@/pages/CronogramasPage";
+import { TecnicoDashboardPage } from "@/pages/TecnicoDashboardPage";
 
 interface RutaProps {
     children: ReactNode;
@@ -53,7 +54,7 @@ function CoordinadorRoute({ children }: RutaProps) {
 }
 
 // ===== LoginRoute: si ya hay sesión, redirige según el rol =====
-// Administrador y coordinador -> /dashboard. Técnico -> /informes.
+// Administrador y coordinador -> /dashboard. Técnico -> /tecnico-dashboard.
 function LoginRoute() {
     const { usuario, esAdmin, esCoordinador } = useAuth();
 
@@ -63,7 +64,7 @@ function LoginRoute() {
     if (esAdmin() || esCoordinador()) {
         return <Navigate to="/dashboard" replace />;
     }
-    return <Navigate to="/informes" replace />;
+    return <Navigate to="/tecnico-dashboard" replace />;
 }
 
 // ===== App: definición de todas las rutas =====
@@ -84,6 +85,18 @@ function App() {
                                     <DashboardPage />
                                 </AppLayout>
                             </CoordinadorRoute>
+                        }
+                    />
+
+                    {/* Dashboard personal del técnico */}
+                    <Route
+                        path="/tecnico-dashboard"
+                        element={
+                            <ProtectedRoute>
+                                <AppLayout>
+                                    <TecnicoDashboardPage />
+                                </AppLayout>
+                            </ProtectedRoute>
                         }
                     />
 

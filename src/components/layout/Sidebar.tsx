@@ -26,6 +26,7 @@ interface MenuItem {
 // Menú completo: cada ítem indica qué roles lo ven
 const menuItems: MenuItem[] = [
     { ruta: "/dashboard", etiqueta: "Dashboard", icono: <LayoutDashboard size={20} />, roles: ["administrador", "coordinador"] },
+    { ruta: "/tecnico-dashboard", etiqueta: "Mi Dashboard", icono: <LayoutDashboard size={20} />, roles: ["tecnico"] },
     { ruta: "/informes", etiqueta: "Informes", icono: <FileText size={20} />, roles: ["administrador"] },
     { ruta: "/informes", etiqueta: "Mis Informes", icono: <FileText size={20} />, roles: ["tecnico"] },
     { ruta: "/clientes", etiqueta: "Clientes", icono: <Users size={20} />, roles: ["administrador"] },

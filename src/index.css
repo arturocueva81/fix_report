@@ -1739,3 +1739,44 @@ body {
   border-radius: 999px;
   padding: 0.25rem 0.75rem;
 }
+
+/* ===== Panel de filtros (dashboards y reportes) ===== */
+.filtros-panel {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 220px));
+  justify-content: start;
+  align-items: end;
+  gap: 0.75rem;
+  background-color: #FFFFFF;
+  border: 1px solid #D1E3F0;
+  border-radius: 0.75rem;
+  padding: 1rem;
+}
+
+.filtros-panel__campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.filtros-panel__campo label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #0D3B6E;
+}
+
+.filtros-panel__campo input,
+.filtros-panel__campo select {
+  padding: 0.45rem 0.6rem;
+  border: 1px solid #D1E3F0;
+  border-radius: 0.5rem;
+  background-color: #FFFFFF;
+  font-size: 0.875rem;
+  color: #1A2332;
+}
+
+@media (max-width: 768px) {
+  .filtros-panel {
+    grid-template-columns: 1fr;
+  }
+}
