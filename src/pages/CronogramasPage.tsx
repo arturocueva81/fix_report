@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import type { HorarioAgenda } from "@/types";
-import { getHorarios, saveHorarios, getTecnicos } from "@/data/db";
+import { addAuditoriaSesion, getHorarios, saveHorarios, getTecnicos } from "@/data/db";
 
 // Formulario vacío: se usa al crear y al cancelar
 const FORM_VACIO: HorarioAgenda = {
@@ -77,8 +77,10 @@ function CronogramasPage() {
                 return h.id === form.id ? form : h;
             });
             actualizarLista(actualizada);
+            addAuditoriaSesion("editar", "Editó el horario " + form.fecha + " " + form.hora + " de " + form.tecnicoNombre);
         } else {
             actualizarLista([...lista, { ...form, id: `h${Date.now()}` }]);
+            addAuditoriaSesion("crear", "Creó el horario " + form.fecha + " " + form.hora + " de " + form.tecnicoNombre);
         }
 
         cancelar();
@@ -93,6 +95,7 @@ function CronogramasPage() {
             return h.id !== id;
         });
         actualizarLista(restante);
+        addAuditoriaSesion("eliminar", "Eliminó el horario con id " + id);
     }
 
     return (

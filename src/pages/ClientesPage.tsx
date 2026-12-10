@@ -1,7 +1,7 @@
 import { useState, Fragment } from "react";
 import type { FormEvent } from "react";
 import type { Cliente } from "@/types";
-import { getClientes, saveClientes, getInformes } from "@/data/db";
+import { getClientes, saveClientes, getInformes, addAuditoriaSesion } from "@/data/db";
 import { MapaCliente } from "@/components/MapaCliente";
 
 // ===== Datos del formulario (sin totalServicios, que no se edita) =====
@@ -117,9 +117,11 @@ function ClientesPage() {
                 return c;
             });
             actualizarLista(actualizada);
+            addAuditoriaSesion("editar", "Editó el cliente " + form.nombre);
         } else {
             const nuevo: Cliente = { ...form, id: `c${Date.now()}`, totalServicios: 0 };
             actualizarLista([...lista, nuevo]);
+            addAuditoriaSesion("crear", "Creó el cliente " + form.nombre);
         }
 
         cancelar();
@@ -134,6 +136,10 @@ function ClientesPage() {
             return c.id !== id;
         });
         actualizarLista(restante);
+        const eliminado = lista.find(function (c) {
+            return c.id === id;
+        });
+        addAuditoriaSesion("eliminar", "Eliminó el cliente " + (eliminado === undefined ? id : eliminado.nombre));
     }
 
     return (

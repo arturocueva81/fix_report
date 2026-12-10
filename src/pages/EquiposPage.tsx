@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import type { Equipo } from "@/types";
-import { getEquipos, saveEquipos, getTecnicos } from "@/data/db";
+import { addAuditoriaSesion, getEquipos, saveEquipos, getTecnicos } from "@/data/db";
 
 // Formulario vacío: se usa al crear y al cancelar
 const FORM_VACIO: Equipo = { id: "", nombre: "", miembrosIds: [] };
@@ -70,8 +70,10 @@ function EquiposPage() {
                 return e.id === form.id ? form : e;
             });
             actualizarLista(actualizada);
+            addAuditoriaSesion("editar", "Editó el equipo " + form.nombre);
         } else {
             actualizarLista([...lista, { ...form, id: `e${Date.now()}` }]);
+            addAuditoriaSesion("crear", "Creó el equipo " + form.nombre);
         }
 
         cancelar();
@@ -86,6 +88,7 @@ function EquiposPage() {
             return e.id !== id;
         });
         actualizarLista(restante);
+        addAuditoriaSesion("eliminar", "Eliminó el equipo con id " + id);
     }
 
     return (

@@ -3,7 +3,7 @@ import type { FormEvent } from "react";
 import type { Informe, ModalidadPago, EstadoInforme } from "@/types";
 import { descargarPdf } from "@/utils/pdf";
 import { useAuth } from "@/context/AuthContext";
-import { getClientes, getInformes, saveInformes, getTecnicos, addNotificacion, addAuditoria } from "@/data/db";
+import { getClientes, getInformes, saveInformes, getTecnicos, addNotificacion, addAuditoria, addAuditoriaSesion } from "@/data/db";
 import { MapaCliente } from "@/components/MapaCliente";
 
 // Fecha fija del prototipo (hoy)
@@ -320,6 +320,7 @@ function InformesPage() {
             return i.id === informeId;
         });
         if (informe !== undefined) {
+            addAuditoriaSesion(nuevoEstado === "aprobado" ? "aprobar" : nuevoEstado === "rechazado" ? "rechazar" : "editar", "Cambió el informe " + informe.ticket + " a " + nuevoEstado);
             if (nuevoEstado === "aprobado") {
                 addNotificacion("informe_aprobado", "Informe " + informe.ticket + " aprobado", "El administrador aprobó tu informe " + informe.ticket + ": " + informe.titulo, "tecnico");
             } else if (nuevoEstado === "rechazado") {

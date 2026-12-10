@@ -212,6 +212,24 @@ function addAuditoria(
     return nuevo;
 }
 
+// Registra una acción usando el usuario que tiene la sesión abierta
+// (se lee de la clave "fix_usuario" que guarda AuthContext)
+function addAuditoriaSesion(accion: RegistroAuditoria["accion"], descripcion: string) {
+    const texto = localStorage.getItem("fix_usuario");
+    let usuarioId = "desconocido";
+    let usuarioNombre = "Desconocido";
+    if (texto !== null) {
+        try {
+            const sesion = JSON.parse(texto);
+            usuarioId = sesion.id;
+            usuarioNombre = sesion.nombre;
+        } catch {
+            // Sesión dañada: se registra como usuario desconocido
+        }
+    }
+    addAuditoria(usuarioId, usuarioNombre, accion, descripcion);
+}
+
 export type { DB };
 export {
     CLAVE_DB,
@@ -235,4 +253,5 @@ export {
     saveNotificaciones,
     addNotificacion,
     addAuditoria,
+    addAuditoriaSesion,
 };

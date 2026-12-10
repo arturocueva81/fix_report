@@ -1992,3 +1992,64 @@ body {
     justify-content: flex-end;
   }
 }
+
+/* ===== Módulo de auditoría ===== */
+.accion-chip {
+  display: inline-block;
+  padding: 0.2rem 0.625rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  background-color: #E8F4FF;
+  color: #0D3B6E;
+}
+
+.accion-chip--crear,
+.accion-chip--aprobar,
+.accion-chip--activar {
+  background-color: #DCFCE7;
+  color: #2D9E5F;
+}
+
+.accion-chip--eliminar,
+.accion-chip--rechazar,
+.accion-chip--desactivar {
+  background-color: #FEE2E2;
+  color: #DC2626;
+}
+
+.accion-chip--editar,
+.accion-chip--observacion {
+  background-color: #FEF3C7;
+  color: #92400E;
+}
+
+.accion-chip--login,
+.accion-chip--logout {
+  background-color: #F0F4F8;
+  color: #6B7280;
+}
+
+.paginacion {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.paginacion__texto {
+  font-size: 0.875rem;
+  color: #6B7280;
+}
+
+@media (max-width: 768px) {
+  .paginacion {
+    justify-content: space-between;
+  }
+
+  .paginacion__texto {
+    width: 100%;
+    order: -1;
+  }
+}

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import type { Tecnico } from "@/types";
-import { getTecnicos, saveTecnicos } from "@/data/db";
+import { getTecnicos, saveTecnicos, addAuditoriaSesion } from "@/data/db";
 import { useAuth } from "@/context/AuthContext";
 
 // ===== Datos del formulario =====
@@ -101,8 +101,10 @@ function TecnicosPage() {
                 return t.id === datos.id ? datos : t;
             });
             actualizarLista(actualizada);
+            addAuditoriaSesion("editar", "Editó el técnico " + datos.nombre);
         } else {
             actualizarLista([...lista, { ...datos, id: `t${Date.now()}` }]);
+            addAuditoriaSesion("crear", "Creó el técnico " + datos.nombre);
         }
 
         cancelar();
@@ -114,6 +116,17 @@ function TecnicosPage() {
             return t.id === id ? { ...t, activo: !t.activo } : t;
         });
         actualizarLista(actualizada);
+        const tecnico = lista.find(function (t) {
+            return t.id === id;
+        });
+        if (tecnico !== undefined) {
+            // Si estaba activo, ahora queda desactivado (y al revés)
+            if (tecnico.activo) {
+                addAuditoriaSesion("desactivar", "Desactivó al técnico " + tecnico.nombre);
+            } else {
+                addAuditoriaSesion("activar", "Activó al técnico " + tecnico.nombre);
+            }
+        }
     }
 
     return (

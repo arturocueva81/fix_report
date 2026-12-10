@@ -16,6 +16,7 @@ import {
     CalendarClock,
     BarChart3,
     Bell,
+    ShieldCheck,
 } from "lucide-react";
 
 interface MenuItem {
@@ -39,6 +40,7 @@ const menuItems: MenuItem[] = [
     { ruta: "/cronogramas", etiqueta: "Cronogramas", icono: <CalendarClock size={20} />, roles: ["administrador"] },
     { ruta: "/notificaciones", etiqueta: "Notificaciones", icono: <Bell size={20} />, roles: ["coordinador", "tecnico"] },
     { ruta: "/reportes", etiqueta: "Reportes", icono: <BarChart3 size={20} />, roles: ["administrador"] },
+    { ruta: "/auditoria", etiqueta: "Auditoría", icono: <ShieldCheck size={20} />, roles: ["administrador"] },
 ];
 
 function Sidebar() {

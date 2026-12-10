@@ -16,7 +16,10 @@ export type AccionAuditoria =
     | "editar"
     | "aprobar"
     | "rechazar"
-    | "observacion";
+    | "observacion"
+    | "eliminar"
+    | "activar"
+    | "desactivar";
 
 export interface Usuario {
     id: string;

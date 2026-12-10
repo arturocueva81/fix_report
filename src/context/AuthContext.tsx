@@ -2,6 +2,7 @@ import { createContext, useContext, useState } from "react";
 import type { ReactNode } from "react";
 import type { Usuario } from "@/types";
 import { usuarios } from "@/data/mockData";
+import { addAuditoria } from "@/data/db";
 
 // Clave con la que se guarda la sesión en el navegador
 const CLAVE_SESION = "fix_usuario";
@@ -49,11 +50,15 @@ function AuthProvider({ children }: { children: ReactNode }) {
 
         setUsuario(encontrado);
         localStorage.setItem(CLAVE_SESION, JSON.stringify(encontrado));
+        addAuditoria(encontrado.id, encontrado.nombre, "login", "Inició sesión en el sistema");
         return true;
     }
 
     // Cierra la sesión: limpia el estado y el localStorage
     function logout() {
+        if (usuario !== null) {
+            addAuditoria(usuario.id, usuario.nombre, "logout", "Cerró sesión");
+        }
         setUsuario(null);
         localStorage.removeItem(CLAVE_SESION);
     }
