@@ -3,7 +3,7 @@
 import { createContext, useContext, useState } from "react";
 import type { ReactNode } from "react";
 import type { Usuario } from "@/types";
-import { usuarios } from "@/data/mockData";
+import { validarCredenciales } from "@/utils/auth";
 import { addAuditoria } from "@/data/db";
 
 // Clave con la que se guarda la sesión en el navegador
@@ -42,11 +42,9 @@ function AuthProvider({ children }: { children: ReactNode }) {
 
     // Busca un usuario cuyo email Y contraseña coincidan
     function login(email: string, contrasena: string): boolean {
-        const encontrado = usuarios.find(function (u) {
-            return u.email === email && u.contrasena === contrasena;
-        });
+        const encontrado = validarCredenciales(email, contrasena);
 
-        if (encontrado === undefined) {
+        if (encontrado === null) {
             return false;
         }
 
