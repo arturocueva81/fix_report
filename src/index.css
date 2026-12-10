@@ -2053,3 +2053,142 @@ body {
     order: -1;
   }
 }
+
+/* =========================================================
+   ESCRITORIO (≥ 1024px): fuente base más grande (18px)
+   Todos los tamaños en "rem" crecen solos porque 1rem = 18px.
+   Aquí se suben además los textos que quedaban muy pequeños.
+   Va al final del archivo para sobrescribir reglas anteriores.
+   ========================================================= */
+@media (min-width: 1024px) {
+  /* Fuente base: 18px (antes 16px) */
+  html {
+    font-size: 18px;
+  }
+
+  body {
+    font-size: 1rem;
+  }
+
+  /* Títulos */
+  h1 {
+    font-size: 1.875rem;
+  }
+
+  h2,
+  .pagina-titulo {
+    font-size: 1.625rem;
+  }
+
+  h3,
+  .grafico-barras__titulo,
+  .grafico-card__titulo {
+    font-size: 1.125rem;
+  }
+
+  .pagina-subtitulo {
+    font-size: 0.9375rem;
+  }
+
+  /* Tablas */
+  .clientes-tabla th,
+  .clientes-tabla td {
+    font-size: 0.9375rem;
+  }
+
+  /* Campos, selectores y botones */
+  input,
+  select,
+  textarea,
+  button,
+  .btn,
+  .select-filtro {
+    font-size: 0.9375rem;
+  }
+
+  .btn--pequeño {
+    font-size: 0.875rem;
+  }
+
+  /* Etiquetas de formularios */
+  label,
+  .filtros-panel__campo label,
+  .detalle-etiqueta {
+    font-size: 0.9375rem;
+  }
+
+  /* Menú lateral: más ancho para que el texto grande no se corte */
+  .sidebar {
+    width: 270px;
+    min-width: 270px;
+  }
+
+  .sidebar--colapsado {
+    width: 72px;
+    min-width: 72px;
+  }
+
+  .sidebar__link-texto,
+  .sidebar__logout,
+  .sidebar__usuario-nombre {
+    font-size: 0.9375rem;
+  }
+
+  .sidebar__usuario-rol {
+    font-size: 0.8125rem;
+  }
+
+  /* Tarjetas KPI: columnas más anchas para valores y etiquetas grandes */
+  .dashboard__tarjetas {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  }
+
+  .tarjeta-indicador__titulo {
+    font-size: 0.875rem;
+  }
+
+  .tarjeta-indicador__valor {
+    font-size: 1.875rem;
+  }
+
+  .tarjeta-indicador__detalle {
+    font-size: 0.8125rem;
+  }
+
+  /* Badges y chips: mínimo 0.8125rem (≈ 14.6px) */
+  .estado-chip,
+  .estado-horario,
+  .accion-chip,
+  .chip-promocion,
+  .aviso-lectura,
+  .notificacion__badge {
+    font-size: 0.8125rem;
+  }
+
+  .topbar__badge {
+    font-size: 0.75rem;
+  }
+
+  .notificacion__fecha {
+    font-size: 0.8125rem;
+  }
+
+  /* Textos de los gráficos */
+  .grafico-barras__etiqueta,
+  .grafico-barras__valor {
+    font-size: 0.875rem;
+  }
+
+  .grafico-barras__fila {
+    grid-template-columns: 130px 1fr 36px;
+  }
+
+  .grafico-card__lienzo {
+    font-size: 0.8125rem;
+  }
+
+  /* Topbar */
+  .topbar__usuario {
+    font-size: 0.9375rem;
+  }
+}
